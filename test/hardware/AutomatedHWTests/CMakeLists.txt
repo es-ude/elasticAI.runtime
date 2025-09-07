@@ -113,4 +113,18 @@ if (_BUILDING_FOR_HARDWARE)
             unity
     )
     create_enV5_executable(TestFPGACommunication)
+
+    add_executable(TestAdxl345b TestAdxl345b.c)
+    target_link_libraries(TestAdxl345b PRIVATE
+            Adxl345b
+            Common
+            I2c
+
+            Pico::pico_stdlib
+            Pico::pico_bootrom
+            Pico::hardware_i2c
+
+            unity
+    )
+    create_enV5_executable(TestAdxl345b)
 endif ()

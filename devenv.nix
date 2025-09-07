@@ -344,7 +344,7 @@ in {
           PORT_ARGS=(-p "$SERIAL_PORT")
         fi
 
-        TESTS="TestFreeRTOSTask TestFreeRTOSQueue TestFreeRTOSTaskDualCore TestFilesystem TestFlash TestFPGACommunication"
+        TESTS="TestFreeRTOSTask TestFreeRTOSQueue TestFreeRTOSTaskDualCore TestFilesystem TestFlash TestFPGACommunication TestAdxl345b"
         test_results=""
 
         for test in $TESTS; do
