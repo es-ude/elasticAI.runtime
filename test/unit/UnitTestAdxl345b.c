@@ -127,6 +127,113 @@ void setUp(void) {
 
 void tearDown(void) {}
 
+/* region simulated sensor registers */
+
+/* Minimal register file: a 2 byte write stores a value, a 1 byte write only selects the register
+ * for the next read. This lets tests check which values the driver really writes. */
+static uint8_t simulatedRegisters[256];
+static uint8_t simulatedSelectedRegister;
+
+static i2cErrorCode_t i2cUnittestWriteCommandToSimulatedRegisters(const uint8_t *commandBuffer,
+                                                                  uint16_t sizeOfCommandBuffer,
+                                                                  uint8_t slaveAddress,
+                                                                  i2c_inst_t *i2cHost) {
+  if (sizeOfCommandBuffer >= 1) {
+    simulatedSelectedRegister = commandBuffer[0];
+  }
+  if (sizeOfCommandBuffer == 2) {
+    simulatedRegisters[commandBuffer[0]] = commandBuffer[1];
+  }
+  return 0x00;
+}
+
+static i2cErrorCode_t i2cUnittestReadCommandFromSimulatedRegisters(uint8_t *readBuffer,
+                                                                   uint8_t sizeOfReadBuffer,
+                                                                   uint8_t slaveAddress,
+                                                                   i2c_inst_t *i2cHost) {
+  for (uint8_t index = 0; index < sizeOfReadBuffer; index++) {
+    readBuffer[index] = simulatedRegisters[(uint8_t)(simulatedSelectedRegister + index)];
+  }
+  return 0x00;
+}
+
+static void useSimulatedRegisters(void) {
+  memset(simulatedRegisters, 0, sizeof(simulatedRegisters));
+  simulatedSelectedRegister = 0;
+  i2cUnittestWriteCommand = i2cUnittestWriteCommandToSimulatedRegisters;
+  i2cUnittestReadCommand = i2cUnittestReadCommandFromSimulatedRegisters;
+}
+
+/* endregion simulated sensor registers */
+
+/* region register writes (regression: set bits once wrote 0 and range used || instead of |) */
+
+void adxl345bActivateMeasurementModeSetsMeasureBit(void) {
+  useSimulatedRegisters();
+  simulatedRegisters[ADXL345B_REGISTER_POWER_CONTROL] = 0x00; /* standby */
+
+  adxl345bErrorCode_t errorCode = adxl345bActivateMeasurementMode(sensor);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR, errorCode);
+  TEST_ASSERT_BITS_HIGH(ADXL345B_BITMASK_MEASURE,
+                        simulatedRegisters[ADXL345B_REGISTER_POWER_CONTROL]);
+}
+
+void adxl345bActivateMeasurementModeKeepsOtherBits(void) {
+  useSimulatedRegisters();
+  simulatedRegisters[ADXL345B_REGISTER_POWER_CONTROL] = 0b00010100;
+
+  adxl345bErrorCode_t errorCode = adxl345bActivateMeasurementMode(sensor);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR, errorCode);
+  TEST_ASSERT_EQUAL_HEX8(0b00011100, simulatedRegisters[ADXL345B_REGISTER_POWER_CONTROL]);
+}
+
+void adxl345bSetFullResolutionModeSetsBitAndKeepsOtherBits(void) {
+  useSimulatedRegisters();
+  simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] = 0b10000011;
+
+  adxl345bErrorCode_t errorCode = adxl345bSetFullResolutionMode(sensor);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR, errorCode);
+  TEST_ASSERT_EQUAL_HEX8(0b10001011, simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT]);
+}
+
+void adxl345bSetTenBitModeClearsBitAndKeepsOtherBits(void) {
+  useSimulatedRegisters();
+  simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] = 0b10001011;
+
+  adxl345bErrorCode_t errorCode = adxl345bSetTenBitMode(sensor);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR, errorCode);
+  TEST_ASSERT_EQUAL_HEX8(0b10000011, simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT]);
+}
+
+void adxl345bChangeMeasurementRangeWritesRangeBitsAndKeepsOtherBits(void) {
+  useSimulatedRegisters();
+  simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] = 0b10000000; /* self test bit */
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR,
+                         adxl345bChangeMeasurementRange(sensor, ADXL345B_16G_RANGE));
+  TEST_ASSERT_EQUAL_HEX8(0b00000011, simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] &
+                                         ADXL345B_BITMASK_RANGE);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR,
+                         adxl345bChangeMeasurementRange(sensor, ADXL345B_4G_RANGE));
+  TEST_ASSERT_EQUAL_HEX8(0b00000001, simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] &
+                                         ADXL345B_BITMASK_RANGE);
+
+  TEST_ASSERT_EQUAL_HEX8(ADXL345B_NO_ERROR,
+                         adxl345bChangeMeasurementRange(sensor, ADXL345B_2G_RANGE));
+  TEST_ASSERT_EQUAL_HEX8(0b00000000, simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT] &
+                                         ADXL345B_BITMASK_RANGE);
+
+  TEST_ASSERT_BITS_HIGH(ADXL345B_BITMASK_SELF_TEST,
+                        simulatedRegisters[ADXL345B_REGISTER_DATA_FORMAT]);
+}
+
+/* endregion register writes */
+
 /* region adxl345bReadSerialNumber */
 
 void adxl345bReadSerialNumberGetSendCommandFail_errorIfHardwarFails(void) {
@@ -559,6 +666,12 @@ void adxl345bConvertDataXYZCorrectValueWithFullResOFF(void) {
 
 int main(void) {
   UNITY_BEGIN();
+
+  RUN_TEST(adxl345bActivateMeasurementModeSetsMeasureBit);
+  RUN_TEST(adxl345bActivateMeasurementModeKeepsOtherBits);
+  RUN_TEST(adxl345bSetFullResolutionModeSetsBitAndKeepsOtherBits);
+  RUN_TEST(adxl345bSetTenBitModeClearsBitAndKeepsOtherBits);
+  RUN_TEST(adxl345bChangeMeasurementRangeWritesRangeBitsAndKeepsOtherBits);
 
   RUN_TEST(adxl345bReadSerialNumberGetSendCommandFail_errorIfHardwarFails);
   RUN_TEST(adxl345bReadSerialNumberGetSendCommandFail_errorIfAckMissing);
