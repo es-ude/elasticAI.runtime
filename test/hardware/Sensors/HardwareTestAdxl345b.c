@@ -1,4 +1,3 @@
-#include "eai/sensor/Adxl345bTypedefs.h"
 #define SOURCE_FILE "ADXL345-Test"
 
 #include "hardware/i2c.h"
@@ -9,6 +8,7 @@
 #include "eai/hal/I2c.h"
 #include "eai/hal/Time.h"
 #include "eai/sensor/Adxl345b.h"
+#include "eai/sensor/Adxl345bTypedefs.h"
 
 /* region HELPER */
 
