@@ -108,7 +108,7 @@ adxl345bErrorCode_t adxl345bChangeMeasurementRange(adxl345bSensorConfiguration_t
   currentDataFormatSetting =
       currentDataFormatSetting & ~ADXL345B_BITMASK_RANGE & ~ADXL345B_BITMASK_JUSTIFY;
   /* set new Range */
-  uint8_t newDataFormatSetting = currentDataFormatSetting || adxl345bSelectedRange.settingForRange;
+  uint8_t newDataFormatSetting = currentDataFormatSetting | adxl345bSelectedRange.settingForRange;
 
   errorCode = adxl345bWriteConfigurationToSensor(sensor, ADXL345B_REGISTER_DATA_FORMAT,
                                                  newDataFormatSetting);
@@ -775,8 +775,7 @@ static adxl345bErrorCode_t adxl345bInternalSetRegisterBits(adxl345bSensorConfigu
   if (errorCode != ADXL345B_NO_ERROR) {
     return errorCode;
   }
-  currentSetting = currentSetting & ~mask;
-  uint8_t newSetting = currentSetting & mask;
+  uint8_t newSetting = currentSetting | mask;
 
   errorCode = adxl345bWriteConfigurationToSensor(sensor, adxlRegister, newSetting);
   return errorCode;
