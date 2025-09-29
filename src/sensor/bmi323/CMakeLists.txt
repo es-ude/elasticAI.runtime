@@ -19,9 +19,7 @@ if(_BUILDING_FOR_HARDWARE)
     external_bmi323_bosch_lib
     Common
     Pico::pico_stdlib
-    CException
     Sleep
-    Gpio
     Spi
   )
 else()
