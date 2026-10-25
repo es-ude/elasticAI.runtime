@@ -2,6 +2,7 @@
 networks.txt
 NetworkConfig.c
 picotool/picotool*/
+.local/
 
 ### IDE/Environment
 .idea/
@@ -134,4 +135,5 @@ build/
 .devenv.flake.nix
 .direnv/
 devenv.local.nix
+devenv.local.yaml
 
