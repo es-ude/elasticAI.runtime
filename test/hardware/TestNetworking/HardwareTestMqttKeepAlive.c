@@ -12,18 +12,18 @@
 #include "eai/network/MqttBroker.h"
 
 int main() {
-    initHardwareTest();
-    connectToNetwork();
-    connectToMqttBroker();
+  initHardwareTest();
+  connectToNetwork();
+  connectToMqttBroker();
 
-    PRINT("===== START TEST =====");
+  PRINT("===== START TEST =====");
 
-    publishAliveStatusMessageWithMandatoryAttributes(
-        (status_t){.type = "enV5", .state = STATUS_STATE_ONLINE});
+  publishAliveStatusMessageWithMandatoryAttributes(
+      (status_t){.type = "enV5", .state = STATUS_STATE_ONLINE});
 
-    sleep_for_ms(5000);
+  sleep_for_ms(5000);
 
-    mqttBrokerDisconnect(false); //! comment to test LWT message
+  mqttBrokerDisconnect(false); //! comment to test LWT message
 
-    return EXIT_SUCCESS;
+  return EXIT_SUCCESS;
 }

@@ -6,9 +6,8 @@ flash. The FPGA always reconfigures from address `0x000000` of the flash.
 The library provides functions to download configuration files to the flash
 via HTTP (see [Via HTTP GET](#via-http-get)) or USB.
 
-> [!WARNING]
-> The serial transfer with the `BitfileFlasher.py` script is not maintained
-> anymore and must be considered **broken**.
+> [!NOTE]
+> The old serial transfer script `BitfileFlasher.py` was removed.
 > Use the [USB remote-control protocol](../../../python_utils/usb-protocol/README.md)
 > instead.
 

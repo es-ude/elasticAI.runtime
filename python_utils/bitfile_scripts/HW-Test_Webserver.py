@@ -1,10 +1,16 @@
-from pathlib import Path
 from io import BytesIO
-from flask import Flask, send_file, request
+from pathlib import Path
+
+from flask import Flask, request, send_file
 
 app: Flask = Flask(__name__)
-bin_file_source_dir: Path = Path(__file__).resolve().parent
 
+# Bitfiles are built with examples/bitfiles/env5_bitfiles/blink/src/build.sh
+bin_file_source_dir: Path = (
+    Path(__file__).resolve().parents[2] / "examples/bitfiles/env5_bitfiles/blink/xc7s50"
+)
+FAST_BITFILE = "led_blink_2hz.bin"
+SLOW_BITFILE = "led_blink_1hz.bin"
 
 
 def print_bytearray(arr: bytes):
@@ -17,24 +23,20 @@ def read_slice(position: int, filename: Path, max_length: int = 512) -> bytes:
         chunk: bytes = file.read(max_length)
     return chunk
 
-@app.route("/getfast")
-def get_file_fast():
+
+def send_chunk(bitfile: str):
     chunk_size = request.args.get("chunkMaxSize", type=int)
     chunk_number = request.args.get("chunkNumber", type=int)
-
-    print(f"chunk_size: {chunk_size}, chunk_number: {chunk_number}")
-
+    path = bin_file_source_dir / bitfile
+    if not path.is_file():
+        return (
+            f"{path} not found, build it with "
+            "examples/bitfiles/env5_bitfiles/blink/src/build.sh\n",
+            404,
+        )
 
     buffer = BytesIO()
-    buffer.write(
-        read_slice(
-            chunk_number,
-            bin_file_source_dir.joinpath(
-                "bitfiles/env5_bitfiles/blink/blink_fast/led_test.bin"
-            ),
-            chunk_size,
-        )
-    )
+    buffer.write(read_slice(chunk_number, path, chunk_size))
     buffer.seek(0)
     return send_file(
         buffer,
@@ -42,54 +44,16 @@ def get_file_fast():
         download_name="bitfile.bin",
         mimetype="application/octet-stream",
     )
+
+
+@app.route("/getfast")
+def get_file_fast():
+    return send_chunk(FAST_BITFILE)
 
 
 @app.route("/getslow")
 def get_file_slow():
-    chunk_size = request.args.get("chunkMaxSize", type=int)
-    chunk_number = request.args.get("chunkNumber", type=int)
-
-    buffer = BytesIO()
-    buffer.write(
-        read_slice(
-            chunk_number,
-            bin_file_source_dir.joinpath(
-                "bitfiles/env5_bitfiles/blink/blink_slow/led_test.bin"
-            ),
-            chunk_size,
-        )
-    )
-    buffer.seek(0)
-    return send_file(
-        buffer,
-        as_attachment=True,
-        download_name="bitfile.bin",
-        mimetype="application/octet-stream",
-    )
-
-
-@app.route("/getecho")
-def get_file_echo():
-    chunk_size = request.args.get("chunkMaxSize", type=int)
-    chunk_number = request.args.get("chunkNumber", type=int)
-
-    buffer = BytesIO()
-    buffer.write(
-        read_slice(
-            chunk_number,
-            bin_file_source_dir.joinpath(
-                "bitfiles/env5_bitfiles/echo_server/env5_top_reconfig.bin"
-            ),
-            chunk_size,
-        )
-    )
-    buffer.seek(0)
-    return send_file(
-        buffer,
-        as_attachment=True,
-        download_name="bitfile.bin",
-        mimetype="application/octet-stream",
-    )
+    return send_chunk(SLOW_BITFILE)
 
 
 @app.route("/check")

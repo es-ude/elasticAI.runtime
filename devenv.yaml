@@ -4,6 +4,8 @@ inputs:
     url: github:cachix/devenv-nixpkgs/rolling
   nixpkgs-unstable:
     url: github:nixos/nixpkgs/nixpkgs-unstable
+  openxc7:
+    url: github:openXC7/toolchain-nix
 
 # If you're using non-OSS software, you can set allowUnfree to true.
 # allowUnfree: true

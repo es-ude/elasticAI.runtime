@@ -11,20 +11,20 @@
  */
 
 _Noreturn void runTest() {
-    PRINT("=== STARTING TEST ===");
+  PRINT("=== STARTING TEST ===");
 
-    while (1) {
-        if (NETWORK_NO_ERROR == networkCheckConnection()) {
-            PRINT("Connection ok!");
-        } else {
-            PRINT("Problem with connection!");
-        }
-        freeRtosTaskWrapperTaskSleep(3000);
+  while (1) {
+    if (NETWORK_NO_ERROR == networkCheckConnection()) {
+      PRINT("Connection ok!");
+    } else {
+      PRINT("Problem with connection!");
     }
+    freeRtosTaskWrapperTaskSleep(3000);
+  }
 }
 
 int main() {
-    initHardwareTest();
-    connectToNetwork();
-    runTest();
+  initHardwareTest();
+  connectToNetwork();
+  runTest();
 }

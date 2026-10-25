@@ -11,39 +11,37 @@
 #include "eai/network/Network.h"
 #include "eai/rtos/FreeRtosTaskWrapper.h"
 
-void connectToNetwork(void) {
-    networkTryToConnectToNetworkUntilSuccessful();
-}
+void connectToNetwork(void) { networkTryToConnectToNetworkUntilSuccessful(); }
 
 void connectToMqttBroker(void) {
-    mqttBrokerConnectToBrokerUntilSuccessful("eip://uni-due.de/es", "enV5");
+  mqttBrokerConnectToBrokerUntilSuccessful("eip://uni-due.de/es", "enV5");
 }
 
 void initHardwareTest(void) {
-    // check if we crash last time -> reboot into boot rom mode
-    if (watchdog_enable_caused_reboot()) {
-        reset_usb_boot(0, 0);
-    }
+  // check if we crash last time -> reboot into boot rom mode
+  if (watchdog_enable_caused_reboot()) {
+    reset_usb_boot(0, 0);
+  }
 
-    env5HwControllerInit();
+  env5HwControllerInit();
 
-    // initialize the serial output
-    stdio_init_all();
-    while ((!stdio_usb_connected())) {
-        // wait for serial connection
-    }
+  // initialize the serial output
+  stdio_init_all();
+  while ((!stdio_usb_connected())) {
+    // wait for serial connection
+  }
 
-    espInit();
+  espInit();
 }
 
 void _Noreturn enterBootModeTask(void) {
-    watchdog_enable(5000, 1); // 5 seconds
+  watchdog_enable(5000, 1); // 5 seconds
 
-    while (1) {
-        if (getchar_timeout_us(0) == 'r' || !stdio_usb_connected()) {
-            reset_usb_boot(0, 0);
-        }
-        watchdog_update();
-        freeRtosTaskWrapperTaskSleep(1500);
+  while (1) {
+    if (getchar_timeout_us(0) == 'r' || !stdio_usb_connected()) {
+      reset_usb_boot(0, 0);
     }
+    watchdog_update();
+    freeRtosTaskWrapperTaskSleep(1500);
+  }
 }

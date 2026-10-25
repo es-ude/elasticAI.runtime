@@ -45,57 +45,57 @@ size_t configSize = 86116;
 uint32_t sectorIdForConfig = 0x00000000;
 
 static void initHardware() {
-    // initialize the serial output
-    stdio_init_all();
-    while ((!stdio_usb_connected())) {
-        // wait for serial connection
-    }
+  // initialize the serial output
+  stdio_init_all();
+  while ((!stdio_usb_connected())) {
+    // wait for serial connection
+  }
 
-    // enable QXI interface to the FPGA
-    middlewareInit();
+  // enable QXI interface to the FPGA
+  middlewareInit();
 
-    // initialize the Flash and FPGA
-    flashInit(&flashConfig);
-    env5HwControllerInit();
-    env5HwControllerFpgaPowersOff();
-    fpgaConfigurationHandlerInitialize();
+  // initialize the Flash and FPGA
+  flashInit(&flashConfig);
+  env5HwControllerInit();
+  env5HwControllerFpgaPowersOff();
+  fpgaConfigurationHandlerInitialize();
 }
 static void loadConfigToFlash() {
-    fpgaConfigurationHandlerError_t error = fpgaConfigurationHandlerDownloadConfigurationViaHttp(
-        &flashConfig, baseUrl, configSize, sectorIdForConfig);
-    if (error != FPGA_RECONFIG_NO_ERROR) {
-        while (true) {
-            PRINT("Download failed!");
-            sleep_ms(3000);
-        }
+  fpgaConfigurationHandlerError_t error = fpgaConfigurationHandlerDownloadConfigurationViaHttp(
+      &flashConfig, baseUrl, configSize, sectorIdForConfig);
+  if (error != FPGA_RECONFIG_NO_ERROR) {
+    while (true) {
+      PRINT("Download failed!");
+      sleep_ms(3000);
     }
+  }
 }
 
 static void runTest() {
-    env5HwControllerFpgaPowersOn();
+  env5HwControllerFpgaPowersOn();
 
-    uint8_t data[] = {53, 49, 22, 53, 61, 35};
-    uint8_t ref_res[] = {38, 63};
+  uint8_t data[] = {53, 49, 22, 53, 61, 35};
+  uint8_t ref_res[] = {38, 63};
 
-    for (int counter = 0; counter < 2; counter++) {
-        for (int i = 0; i < 3; i++) {
-            uint8_t offset = counter * 3;
-            // TODO fix flow_prediction.h
-            /*uint8_t return_val = (uint8_t)flow_prediction_predict(data + offset);
+  for (int counter = 0; counter < 2; counter++) {
+    for (int i = 0; i < 3; i++) {
+      uint8_t offset = counter * 3;
+      // TODO fix flow_prediction.h
+      /*uint8_t return_val = (uint8_t)flow_prediction_predict(data + offset);
 
-            PRINT("Ture: %d, Predicted: %d", ref_res[counter], return_val);*/
-            // if (return_val == counter + 1) {
-            //     env5HwLedsAllOff();
-            //     sleep_ms(500);
-            // }
+      PRINT("Ture: %d, Predicted: %d", ref_res[counter], return_val);*/
+      // if (return_val == counter + 1) {
+      //     env5HwLedsAllOff();
+      //     sleep_ms(500);
+      // }
 
-            sleep_ms(500);
-        }
+      sleep_ms(500);
     }
+  }
 }
 
 int main() {
-    initHardware();
-    // loadConfigToFlash();
-    runTest();
+  initHardware();
+  // loadConfigToFlash();
+  runTest();
 }

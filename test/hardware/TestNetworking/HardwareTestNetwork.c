@@ -11,19 +11,19 @@
  */
 
 _Noreturn void runTest() {
-    PRINT("=== STARTING TEST ===");
+  PRINT("=== STARTING TEST ===");
 
-    while (1) {
-        networkTryToConnectToNetworkUntilSuccessful();
-        PRINT("CONNECTED!");
-        freeRtosTaskWrapperTaskSleep(2000);
-        networkDisconnectFromNetwork();
-        PRINT("DISCONNECTED!");
-        freeRtosTaskWrapperTaskSleep(2000);
-    }
+  while (1) {
+    networkTryToConnectToNetworkUntilSuccessful();
+    PRINT("CONNECTED!");
+    freeRtosTaskWrapperTaskSleep(2000);
+    networkDisconnectFromNetwork();
+    PRINT("DISCONNECTED!");
+    freeRtosTaskWrapperTaskSleep(2000);
+  }
 }
 
 int main() {
-    initHardwareTest();
-    runTest();
+  initHardwareTest();
+  runTest();
 }

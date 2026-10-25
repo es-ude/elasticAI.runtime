@@ -36,70 +36,70 @@ static pac193xSensorConfiguration_t sensor = {
 /* endregion SENSOR DEFINITION */
 
 static void initializeCommunication(void) {
-    env5HwControllerInit();
+  env5HwControllerInit();
 
-    /* enable print to console */
-    stdio_init_all();
-    while ((!stdio_usb_connected())) {
-        // wait for user console to connect
+  /* enable print to console */
+  stdio_init_all();
+  while ((!stdio_usb_connected())) {
+    // wait for user console to connect
+  }
+  sleep_ms(500);
+
+  /* initialize I2C */
+  PRINT("===== START I2C INIT =====");
+  i2cErrorCode_t i2cErrorCode;
+  while (1) {
+    i2cErrorCode = i2cInit(&i2cConfig);
+    if (i2cErrorCode == I2C_NO_ERROR) {
+      PRINT("Initialised I2C.");
+      break;
     }
+    PRINT("Initialise I2C failed; i2c_ERROR: %02X", i2cErrorCode);
     sleep_ms(500);
+  }
 
-    /* initialize I2C */
-    PRINT("===== START I2C INIT =====");
-    i2cErrorCode_t i2cErrorCode;
-    while (1) {
-        i2cErrorCode = i2cInit(&i2cConfig);
-        if (i2cErrorCode == I2C_NO_ERROR) {
-            PRINT("Initialised I2C.");
-            break;
-        }
-        PRINT("Initialise I2C failed; i2c_ERROR: %02X", i2cErrorCode);
-        sleep_ms(500);
+  /* initialize PAC193X sensor */
+  PRINT("===== START PAC193X INIT =====");
+  pac193xErrorCode_t errorCode;
+  while (1) {
+    errorCode = pac193xInit(sensor);
+    if (errorCode == PAC193X_NO_ERROR) {
+      PRINT("Initialised PAC193X.\n");
+      break;
     }
-
-    /* initialize PAC193X sensor */
-    PRINT("===== START PAC193X INIT =====");
-    pac193xErrorCode_t errorCode;
-    while (1) {
-        errorCode = pac193xInit(sensor);
-        if (errorCode == PAC193X_NO_ERROR) {
-            PRINT("Initialised PAC193X.\n");
-            break;
-        }
-        PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
-        sleep_ms(500);
-    }
+    PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
+    sleep_ms(500);
+  }
 }
 
 _Noreturn static void runTest(void) {
-    PRINT("===== START TEST =====");
-    pac193xStartAccumulation(sensor);
-    pac193xSetSampleRate(sensor, PAC193X_256_SAMPLES_PER_SEC);
-    pac193xRefreshDataAndResetAccumulator(sensor);
+  PRINT("===== START TEST =====");
+  pac193xStartAccumulation(sensor);
+  pac193xSetSampleRate(sensor, PAC193X_256_SAMPLES_PER_SEC);
+  pac193xRefreshDataAndResetAccumulator(sensor);
 
-    sleep_for_ms(1000);
+  sleep_for_ms(1000);
 
-    while (true) {
-        pac193xRefreshData(sensor);
-        sleep_for_ms(10);
-        pac193xEnergyMeasurements_t measurements;
-        pac193xErrorCode_t error = pac193xReadEnergyForAllChannels(sensor, &measurements);
-        if (PAC193X_NO_ERROR != error) {
-            PRINT("Error occurred: 0x%02X", error);
-        } else {
-            PRINT("Overflow: %b", measurements.overflow);
-            PRINT("Got %lu values:\n\t%f\n\t%f\n\t%f\n\t%f", measurements.numberOfAccumulatedValues,
-                  measurements.energyChannel1, measurements.energyChannel2,
-                  measurements.energyChannel3, measurements.energyChannel4);
-        }
-
-        PRINT("Sleeping for 2 seconds");
-        sleep_for_ms(2000);
+  while (true) {
+    pac193xRefreshData(sensor);
+    sleep_for_ms(10);
+    pac193xEnergyMeasurements_t measurements;
+    pac193xErrorCode_t error = pac193xReadEnergyForAllChannels(sensor, &measurements);
+    if (PAC193X_NO_ERROR != error) {
+      PRINT("Error occurred: 0x%02X", error);
+    } else {
+      PRINT("Overflow: %b", measurements.overflow);
+      PRINT("Got %lu values:\n\t%f\n\t%f\n\t%f\n\t%f", measurements.numberOfAccumulatedValues,
+            measurements.energyChannel1, measurements.energyChannel2, measurements.energyChannel3,
+            measurements.energyChannel4);
     }
+
+    PRINT("Sleeping for 2 seconds");
+    sleep_for_ms(2000);
+  }
 }
 
 int main(void) {
-    initializeCommunication();
-    runTest();
+  initializeCommunication();
+  runTest();
 }

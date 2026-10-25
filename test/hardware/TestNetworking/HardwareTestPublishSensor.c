@@ -67,13 +67,13 @@ void receiveDataStartRequest(posting_t posting);
 void receiveDataStopRequest(posting_t posting);
 
 typedef struct receiver {
-    char *dataID;
-    bool (*whenSubscribed)(char *dataID);
-    bool subscribed;
-    uint8_t frequency;
-    uint32_t lastPublished;
-    bool newValue;
-    char *value;
+  char *dataID;
+  bool (*whenSubscribed)(char *dataID);
+  bool subscribed;
+  uint8_t frequency;
+  uint32_t lastPublished;
+  bool newValue;
+  char *value;
 } receiver_t;
 receiver_t *receivers[5];
 uint16_t receivers_count = 0;
@@ -84,230 +84,230 @@ receiver_t wifiReceiver;
 char *twinID;
 
 void init(void) {
-    // check if we crash last time -> reboot into boot rom mode
-    if (watchdog_enable_caused_reboot()) {
-        reset_usb_boot(0, 0);
+  // check if we crash last time -> reboot into boot rom mode
+  if (watchdog_enable_caused_reboot()) {
+    reset_usb_boot(0, 0);
+  }
+
+  // init IO
+  stdio_init_all();
+  // waits for usb connection, REMOVE to continue without waiting for connection
+  while ((!stdio_usb_connected())) {
+  }
+  PRINT("");
+
+  // initialize ESP over UART
+  espInit();
+
+  // initialize WiFi and MQTT broker
+  connectToNetwork();
+  connectToMqttBroker();
+
+  // initialize power sensors
+  pac193xErrorCode_t errorCode;
+  while (1) {
+    errorCode = pac193xInit(powersensor1);
+    if (errorCode == PAC193X_NO_ERROR) {
+      PRINT("Initialised PAC193X sensor 1.");
+      break;
     }
-
-    // init IO
-    stdio_init_all();
-    // waits for usb connection, REMOVE to continue without waiting for connection
-    while ((!stdio_usb_connected())) {}
-    PRINT("");
-
-    // initialize ESP over UART
-    espInit();
-
-    // initialize WiFi and MQTT broker
-    connectToNetwork();
-    connectToMqttBroker();
-
-    // initialize power sensors
-    pac193xErrorCode_t errorCode;
-    while (1) {
-        errorCode = pac193xInit(powersensor1);
-        if (errorCode == PAC193X_NO_ERROR) {
-            PRINT("Initialised PAC193X sensor 1.");
-            break;
-        }
-        PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
-        sleep_ms(500);
+    PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
+    sleep_ms(500);
+  }
+  while (1) {
+    errorCode = pac193xInit(powersensor2);
+    if (errorCode == PAC193X_NO_ERROR) {
+      PRINT("Initialised PAC193X sensor 2.");
+      break;
     }
-    while (1) {
-        errorCode = pac193xInit(powersensor2);
-        if (errorCode == PAC193X_NO_ERROR) {
-            PRINT("Initialised PAC193X sensor 2.");
-            break;
-        }
-        PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
-        sleep_ms(500);
-    }
+    PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
+    sleep_ms(500);
+  }
 
-    i2c_set_baudrate(i2c1, 2000000);
-    errorCode = adxl345bInit(sensor);
-    if (errorCode == ADXL345B_NO_ERROR) {
-        PRINT("Initialised ADXL345B.");
-    } else {
-        PRINT("Initialise ADXL345B failed; adxl345b_ERROR: %02X", errorCode);
-    }
+  i2c_set_baudrate(i2c1, 2000000);
+  errorCode = adxl345bInit(sensor);
+  if (errorCode == ADXL345B_NO_ERROR) {
+    PRINT("Initialised ADXL345B.");
+  } else {
+    PRINT("Initialise ADXL345B failed; adxl345b_ERROR: %02X", errorCode);
+  }
 
-    // create FreeRTOS task queue
-    // freeRtosQueueWrapperCreate();
+  // create FreeRTOS task queue
+  // freeRtosQueueWrapperCreate();
 
-    // enables watchdog timer (5s)
-    watchdog_enable(5000, 1);
+  // enables watchdog timer (5s)
+  watchdog_enable(5000, 1);
 }
 
 void setTwinID(char *newTwinID) {
-    if (newTwinID == twinID) {
-        return;
-    }
+  if (newTwinID == twinID) {
+    return;
+  }
 
-    if (newTwinID != NULL) {
-        free(twinID);
-    }
+  if (newTwinID != NULL) {
+    free(twinID);
+  }
 
-    twinID = malloc(strlen(newTwinID) + 1);
-    strcpy(twinID, newTwinID);
+  twinID = malloc(strlen(newTwinID) + 1);
+  strcpy(twinID, newTwinID);
 }
 
 void addDataRequestReceiver(receiver_t *receiver) {
-    receiver->subscribed = false;
+  receiver->subscribed = false;
 
-    protocolSubscribeForDataStartRequest(receiver->dataID,
-                                         (subscriber_t){.deliver = receiveDataStartRequest});
-    protocolSubscribeForDataStopRequest(receiver->dataID,
-                                        (subscriber_t){.deliver = receiveDataStopRequest});
+  protocolSubscribeForDataStartRequest(receiver->dataID,
+                                       (subscriber_t){.deliver = receiveDataStartRequest});
+  protocolSubscribeForDataStopRequest(receiver->dataID,
+                                      (subscriber_t){.deliver = receiveDataStopRequest});
 
-    receivers[receivers_count] = receiver;
-    receivers_count++;
+  receivers[receivers_count] = receiver;
+  receivers_count++;
 }
 
 void receiveDataStartRequest(posting_t posting) {
-    setTwinID(posting.data);
+  setTwinID(posting.data);
 
-    for (int i = 0; i < receivers_count; ++i) {
-        if (strstr(posting.topic, receivers[i]->dataID) != NULL) {
-            receivers[i]->subscribed = true;
-            break;
-        }
+  for (int i = 0; i < receivers_count; ++i) {
+    if (strstr(posting.topic, receivers[i]->dataID) != NULL) {
+      receivers[i]->subscribed = true;
+      break;
     }
+  }
 }
 
 void receiveDataStopRequest(posting_t posting) {
-    setTwinID(posting.data);
+  setTwinID(posting.data);
 
-    for (int i = 0; i < receivers_count; ++i) {
-        if (strstr(posting.topic, receivers[i]->dataID) != NULL) {
-            receivers[i]->subscribed = false;
-            break;
-        }
+  for (int i = 0; i < receivers_count; ++i) {
+    if (strstr(posting.topic, receivers[i]->dataID) != NULL) {
+      receivers[i]->subscribed = false;
+      break;
     }
+  }
 }
 
 bool getAndPublishSRamValue(char *dataID) {
-    if (!sramReceiver.newValue)
-        ;
-    return false;
-    protocolPublishData(dataID, sramReceiver.value);
-    sramReceiver.newValue = false;
-    return true;
+  if (!sramReceiver.newValue)
+    ;
+  return false;
+  protocolPublishData(dataID, sramReceiver.value);
+  sramReceiver.newValue = false;
+  return true;
 }
 
 bool getAndPublishWifiValue(char *dataID) {
-    if (!wifiReceiver.newValue) {
-        return false;
-    }
-    protocolPublishData(dataID, wifiReceiver.value);
-    wifiReceiver.newValue = false;
-    return true;
+  if (!wifiReceiver.newValue) {
+    return false;
+  }
+  protocolPublishData(dataID, wifiReceiver.value);
+  wifiReceiver.newValue = false;
+  return true;
 }
 
 void twinsIsOffline(posting_t posting) {
-    if (strstr(posting.data, STATUS_STATE_ONLINE) != NULL) {
-        return;
-    }
-    PRINT("Twin is Offline");
+  if (strstr(posting.data, STATUS_STATE_ONLINE) != NULL) {
+    return;
+  }
+  PRINT("Twin is Offline");
 
-    for (int i = 0; i < receivers_count; ++i) {
-        receivers[i]->subscribed = false;
-    }
+  for (int i = 0; i < receivers_count; ++i) {
+    receivers[i]->subscribed = false;
+  }
 }
 
 _Noreturn void publishValueBatchesTask(void) {
-    addDataRequestReceiver(
-        &(receiver_t){.dataID = "wifi", .whenSubscribed = getAndPublishWifiValue, .frequency = 5});
-    sramReceiver =
-        (receiver_t){.dataID = "sram", .whenSubscribed = getAndPublishSRamValue, .frequency = 3};
-    addDataRequestReceiver(&sramReceiver);
+  addDataRequestReceiver(
+      &(receiver_t){.dataID = "wifi", .whenSubscribed = getAndPublishWifiValue, .frequency = 5});
+  sramReceiver =
+      (receiver_t){.dataID = "sram", .whenSubscribed = getAndPublishSRamValue, .frequency = 3};
+  addDataRequestReceiver(&sramReceiver);
 
-    publishAliveStatusMessageWithMandatoryAttributes((status_t){.data = "wifi,sram"});
+  publishAliveStatusMessageWithMandatoryAttributes((status_t){.data = "wifi,sram"});
 
-    PRINT("Ready ...");
+  PRINT("Ready ...");
 
-    uint64_t seconds;
-    bool hasTwin = false;
-    while (true) {
-        seconds = (time_us_64()) / 1000000;
-        freeRtosTaskWrapperTaskSleep(100);
+  uint64_t seconds;
+  bool hasTwin = false;
+  while (true) {
+    seconds = (time_us_64()) / 1000000;
+    freeRtosTaskWrapperTaskSleep(100);
 
-        bool toSomeTopicIsSubscribed = false;
-        for (int i = 0; i < receivers_count; ++i) {
-            if (receivers[i]->subscribed) {
-                if (seconds - receivers[i]->lastPublished >= receivers[i]->frequency) {
-                    if (receivers[i]->whenSubscribed(receivers[i]->dataID)) {
-                        PRINT("Published Sensor Value (sec: %llu, data: %s)", seconds,
-                              receivers[i]->dataID);
-                        receivers[i]->lastPublished = seconds;
-                    }
-                }
-                toSomeTopicIsSubscribed = true;
-            }
+    bool toSomeTopicIsSubscribed = false;
+    for (int i = 0; i < receivers_count; ++i) {
+      if (receivers[i]->subscribed) {
+        if (seconds - receivers[i]->lastPublished >= receivers[i]->frequency) {
+          if (receivers[i]->whenSubscribed(receivers[i]->dataID)) {
+            PRINT("Published Sensor Value (sec: %llu, data: %s)", seconds, receivers[i]->dataID);
+            receivers[i]->lastPublished = seconds;
+          }
         }
-
-        if (!hasTwin && (toSomeTopicIsSubscribed)) {
-            hasTwin = true;
-            protocolSubscribeForStatus(twinID, (subscriber_t){.deliver = twinsIsOffline});
-        }
-        if (hasTwin && (!toSomeTopicIsSubscribed)) {
-            hasTwin = false;
-            protocolUnsubscribeFromStatus(twinID, (subscriber_t){.deliver = twinsIsOffline});
-        }
+        toSomeTopicIsSubscribed = true;
+      }
     }
+
+    if (!hasTwin && (toSomeTopicIsSubscribed)) {
+      hasTwin = true;
+      protocolSubscribeForStatus(twinID, (subscriber_t){.deliver = twinsIsOffline});
+    }
+    if (hasTwin && (!toSomeTopicIsSubscribed)) {
+      hasTwin = false;
+      protocolUnsubscribeFromStatus(twinID, (subscriber_t){.deliver = twinsIsOffline});
+    }
+  }
 }
 
 float measureValue(pac193xSensorConfiguration_t sensor, pac193xChannel_t channel) {
-    float measurement;
+  float measurement;
 
-    pac193xErrorCode_t errorCode =
-        pac193xGetMeasurementForChannel(sensor, channel, PAC193X_VSOURCE_AVG, &measurement);
-    if (errorCode != PAC193X_NO_ERROR) {
-        PRINT("  \033[0;31mFAILED\033[0m; pac193x_ERROR: %02X", errorCode);
-        return -1;
-    }
-    PRINT("Measured Value: %4.2f", measurement);
-    return measurement;
+  pac193xErrorCode_t errorCode =
+      pac193xGetMeasurementForChannel(sensor, channel, PAC193X_VSOURCE_AVG, &measurement);
+  if (errorCode != PAC193X_NO_ERROR) {
+    PRINT("  \033[0;31mFAILED\033[0m; pac193x_ERROR: %02X", errorCode);
+    return -1;
+  }
+  PRINT("Measured Value: %4.2f", measurement);
+  return measurement;
 }
 
 _Noreturn void getSRAMValue() {
-    sramReceiver.newValue = false;
-    sramReceiver.value = malloc(64);
-    while (1) {
-        if (!sramReceiver.subscribed) {
-            freeRtosTaskWrapperTaskSleep(500);
-            continue;
-        }
-        float channelSensorValue = measureValue(powersensor2, PAC193X_CHANNEL_FPGA_SRAM);
-        snprintf(sramReceiver.value, sizeof(sramReceiver.value), "%.02f", channelSensorValue);
-        sramReceiver.newValue = true;
-        freeRtosTaskWrapperTaskSleep(3000);
+  sramReceiver.newValue = false;
+  sramReceiver.value = malloc(64);
+  while (1) {
+    if (!sramReceiver.subscribed) {
+      freeRtosTaskWrapperTaskSleep(500);
+      continue;
     }
+    float channelSensorValue = measureValue(powersensor2, PAC193X_CHANNEL_FPGA_SRAM);
+    snprintf(sramReceiver.value, sizeof(sramReceiver.value), "%.02f", channelSensorValue);
+    sramReceiver.newValue = true;
+    freeRtosTaskWrapperTaskSleep(3000);
+  }
 }
 
 _Noreturn void getWifiValue() {
-    wifiReceiver.newValue = false;
-    wifiReceiver.value = malloc(64);
-    while (1) {
-        if (!wifiReceiver.subscribed) {
-            freeRtosTaskWrapperTaskSleep(500);
-            continue;
-        }
-        float channelSensorValue = measureValue(powersensor1, PAC193X_CHANNEL_WIFI);
-        snprintf(wifiReceiver.value, sizeof(wifiReceiver.value), "%.02f", channelSensorValue);
-        wifiReceiver.newValue = true;
-        freeRtosTaskWrapperTaskSleep(3000);
+  wifiReceiver.newValue = false;
+  wifiReceiver.value = malloc(64);
+  while (1) {
+    if (!wifiReceiver.subscribed) {
+      freeRtosTaskWrapperTaskSleep(500);
+      continue;
     }
+    float channelSensorValue = measureValue(powersensor1, PAC193X_CHANNEL_WIFI);
+    snprintf(wifiReceiver.value, sizeof(wifiReceiver.value), "%.02f", channelSensorValue);
+    wifiReceiver.newValue = true;
+    freeRtosTaskWrapperTaskSleep(3000);
+  }
 }
 
 int main() {
-    init();
+  init();
 
-    freeRtosTaskWrapperRegisterTask(getSRAMValue, "getSRAMValue", 0, FREERTOS_CORE_0);
-    freeRtosTaskWrapperRegisterTask(getWifiValue, "getWifiValue", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperRegisterTask(getSRAMValue, "getSRAMValue", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperRegisterTask(getWifiValue, "getWifiValue", 0, FREERTOS_CORE_0);
 
-    freeRtosTaskWrapperRegisterTask(publishValueBatchesTask, "publishValueBatchesTask", 1,
-                                    FREERTOS_CORE_1);
-    freeRtosTaskWrapperRegisterTask(enterBootModeTask, "enterBootModeTask", 1, FREERTOS_CORE_1);
+  freeRtosTaskWrapperRegisterTask(publishValueBatchesTask, "publishValueBatchesTask", 1,
+                                  FREERTOS_CORE_1);
+  freeRtosTaskWrapperRegisterTask(enterBootModeTask, "enterBootModeTask", 1, FREERTOS_CORE_1);
 
-    freeRtosTaskWrapperStartScheduler();
+  freeRtosTaskWrapperStartScheduler();
 }

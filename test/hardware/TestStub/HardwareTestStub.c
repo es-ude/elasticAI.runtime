@@ -60,74 +60,74 @@ uint8_t acceloratorId[BYTES_MODEL_ID] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x0
 #endif
 
 static void initializeCommunication() {
-    // Should always be called first thing to prevent unique behavior, like current leakage
-    env5HwControllerInit();
-    env5HwControllerFpgaPowersOff();
+  // Should always be called first thing to prevent unique behavior, like current leakage
+  env5HwControllerInit();
+  env5HwControllerFpgaPowersOff();
 
-    // initialize the serial output
-    stdio_init_all();
-    while ((!stdio_usb_connected())) {
-        // wait for serial connection
-    }
+  // initialize the serial output
+  stdio_init_all();
+  while ((!stdio_usb_connected())) {
+    // wait for serial connection
+  }
 
-    espInit(); // initialize Wi-Fi chip
-    networkTryToConnectToNetworkUntilSuccessful();
+  espInit(); // initialize Wi-Fi chip
+  networkTryToConnectToNetworkUntilSuccessful();
 
-    flashInit(&flashConfig);
+  flashInit(&flashConfig);
 }
 
 static void loadConfigToFlashViaHttp(uint32_t sectorId) {
-    PRINT("Request Download Size");
-    HttpResponse_t *length_response;
-    HTTPGet(lengthUrl, &length_response);
-    length_response->response[length_response->length] = '\0';
-    int configSize = strtol((char *)length_response->response, NULL, 10);
-    HTTPCleanResponseBuffer(length_response);
-    PRINT("Length: %i", configSize);
+  PRINT("Request Download Size");
+  HttpResponse_t *length_response;
+  HTTPGet(lengthUrl, &length_response);
+  length_response->response[length_response->length] = '\0';
+  int configSize = strtol((char *)length_response->response, NULL, 10);
+  HTTPCleanResponseBuffer(length_response);
+  PRINT("Length: %i", configSize);
 
-    PRINT("Downloading HW configuration...");
-    fpgaConfigurationHandlerError_t error = fpgaConfigurationHandlerDownloadConfigurationViaHttp(
-        &flashConfig, baseUrl, configSize, sectorId);
-    if (error != FPGA_RECONFIG_NO_ERROR) {
-        PRINT("Download failed!");
-        exit(EXIT_FAILURE);
-    }
-    PRINT("Download Successful.");
+  PRINT("Downloading HW configuration...");
+  fpgaConfigurationHandlerError_t error = fpgaConfigurationHandlerDownloadConfigurationViaHttp(
+      &flashConfig, baseUrl, configSize, sectorId);
+  if (error != FPGA_RECONFIG_NO_ERROR) {
+    PRINT("Download failed!");
+    exit(EXIT_FAILURE);
+  }
+  PRINT("Download Successful.");
 }
 
 _Noreturn void runTest(void) {
-    PRINT("===== START TEST =====");
-    while (1) {
-        char c = getchar_timeout_us(UINT32_MAX);
+  PRINT("===== START TEST =====");
+  while (1) {
+    char c = getchar_timeout_us(UINT32_MAX);
 
-        switch (c) {
-        case 'a':
-            loadConfigToFlashViaHttp(1);
-            break;
-        case 'A':
-            loadConfigToFlashViaHttp(3);
-            break;
-        case 'P':
-            env5HwControllerFpgaPowersOn();
-            PRINT("FPGA powered ON");
-            break;
-        case 'p':
-            env5HwControllerFpgaPowersOff();
-            PRINT("FPGA powered OFF");
-            break;
-        case 'd':
-            PRINT("Sector bytes: %i", flashGetBytesPerSector(&flashConfig));
-            PRINT("Deploy: %s", modelDeploy(3 * flashGetBytesPerSector(&flashConfig), acceloratorId)
-                                    ? "successful"
-                                    : "failed");
-            break;
-        default:
-            PRINT("Waiting ...");
-        }
+    switch (c) {
+    case 'a':
+      loadConfigToFlashViaHttp(1);
+      break;
+    case 'A':
+      loadConfigToFlashViaHttp(3);
+      break;
+    case 'P':
+      env5HwControllerFpgaPowersOn();
+      PRINT("FPGA powered ON");
+      break;
+    case 'p':
+      env5HwControllerFpgaPowersOff();
+      PRINT("FPGA powered OFF");
+      break;
+    case 'd':
+      PRINT("Sector bytes: %i", flashGetBytesPerSector(&flashConfig));
+      PRINT("Deploy: %s", modelDeploy(3 * flashGetBytesPerSector(&flashConfig), acceloratorId)
+                              ? "successful"
+                              : "failed");
+      break;
+    default:
+      PRINT("Waiting ...");
     }
+  }
 }
 
 int main() {
-    initializeCommunication();
-    runTest();
+  initializeCommunication();
+  runTest();
 }

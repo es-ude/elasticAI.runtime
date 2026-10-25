@@ -49,7 +49,7 @@ target_link_libraries(A INTERFACE A__impl A__hdrs)
 
 The build scripts will set a global variable `_BUILDING_FOR_HARDWARE` to `true`
 if we are building for hardware (e.g, elastic-node, Pico).
-If you need to define a hardware dependent lib, e.g., because it calls into the _pico-SDK_,
+If you need to define a hardware dependent lib, e.g., because it calls into the _pico-sdk_,
 you should ask for that flag and define the `__impl` target as an empty interface library.
 
 ```cmake

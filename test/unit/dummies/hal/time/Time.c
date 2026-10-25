@@ -4,11 +4,11 @@
 #include "eai/Common.h"
 
 uint64_t timeUs64(void) {
-    PRINT("Call timeUS64");
-    return 10;
+  PRINT("Call timeUS64");
+  return 10;
 }
 
 uint32_t timeUs32(void) {
-    PRINT("Call timeUS32");
-    return 100;
+  PRINT("Call timeUS32");
+  return 100;
 }

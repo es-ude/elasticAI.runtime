@@ -37,106 +37,107 @@ spiConfiguration_t spiToFlash = {.spiInstance = FLASH_SPI_MODULE,
 flashConfiguration_t flashConfig = {.spiConfiguration = &spiToFlash};
 
 static void initialize(void) {
-    stdio_init_all();
-    env5HwControllerInit();
-    env5HwControllerFpgaPowersOff();
-    flashInit(&flashConfig);
+  stdio_init_all();
+  env5HwControllerInit();
+  env5HwControllerFpgaPowersOff();
+  flashInit(&flashConfig);
 
-    while (!stdio_usb_connected()) {}
+  while (!stdio_usb_connected()) {
+  }
 }
 
 void setUp() {}
 void tearDown() {}
 void deInit() {
-    env5HwControllerFpgaPowersOff();
-    rom_reset_usb_boot(0, 0);
+  env5HwControllerFpgaPowersOff();
+  rom_reset_usb_boot(0, 0);
 }
 
 void testDeployReturnsTrueWithValidAddressAndID() {
-    env5HwControllerFpgaPowersOn();
-    bool returnValue =
-        modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
-    TEST_ASSERT_EQUAL(true, returnValue);
-    env5HwControllerFpgaPowersOff();
+  env5HwControllerFpgaPowersOn();
+  bool returnValue =
+      modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
+  TEST_ASSERT_EQUAL(true, returnValue);
+  env5HwControllerFpgaPowersOff();
 }
 
 void testDeployReturnsFalseWithInvalidAcceleratorId() {
-    env5HwControllerFpgaPowersOn();
-    bool returnValue =
-        modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId + 1);
-    TEST_ASSERT_EQUAL(false, returnValue);
-    env5HwControllerFpgaPowersOff();
+  env5HwControllerFpgaPowersOn();
+  bool returnValue =
+      modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId + 1);
+  TEST_ASSERT_EQUAL(false, returnValue);
+  env5HwControllerFpgaPowersOff();
 }
 
 void testDeployReturnsFalseWithInvalidAcceleratorAddress() {
-    env5HwControllerFpgaPowersOn();
-    bool returnValue = modelDeploy((echoSkeletonSector + 1) * flashGetBytesPerSector(&flashConfig),
-                                   echoSkeletonId + 1);
-    TEST_ASSERT_EQUAL(false, returnValue);
-    env5HwControllerFpgaPowersOff();
+  env5HwControllerFpgaPowersOn();
+  bool returnValue = modelDeploy((echoSkeletonSector + 1) * flashGetBytesPerSector(&flashConfig),
+                                 echoSkeletonId + 1);
+  TEST_ASSERT_EQUAL(false, returnValue);
+  env5HwControllerFpgaPowersOff();
 }
 
 void testGetIDFromSkeletonReturnsCorrectIdAfterDeploy() {
-    env5HwControllerFpgaPowersOn();
-    modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
-    uint8_t skeletonId[16] = {0};
-    modelGetId(skeletonId);
-    bool flagEqual = true;
-    for (int i = 0; i < 16; i++) {
-        if (echoSkeletonId[i] != skeletonId[i]) {
-            PRINT("%0x", skeletonId[i]);
-            flagEqual = false;
-        }
+  env5HwControllerFpgaPowersOn();
+  modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
+  uint8_t skeletonId[16] = {0};
+  modelGetId(skeletonId);
+  bool flagEqual = true;
+  for (int i = 0; i < 16; i++) {
+    if (echoSkeletonId[i] != skeletonId[i]) {
+      PRINT("%0x", skeletonId[i]);
+      flagEqual = false;
     }
-    TEST_ASSERT_EQUAL(true, flagEqual);
-    env5HwControllerFpgaPowersOff();
+  }
+  TEST_ASSERT_EQUAL(true, flagEqual);
+  env5HwControllerFpgaPowersOff();
 }
 
 void testEchoMatchesGivenTestData() {
-    env5HwControllerFpgaPowersOn();
-    modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
-    uint8_t result[16] = {0};
-    modelPredict(testData, sizeof(testData), result, sizeof(result));
+  env5HwControllerFpgaPowersOn();
+  modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
+  uint8_t result[16] = {0};
+  modelPredict(testData, sizeof(testData), result, sizeof(result));
 
-    bool flagEqual = true;
-    for (int i = 0; i < sizeof(result); i++) {
-        if (result[i] != testData[i]) {
-            flagEqual = false;
-            PRINT("MISMATCH");
-        }
+  bool flagEqual = true;
+  for (int i = 0; i < sizeof(result); i++) {
+    if (result[i] != testData[i]) {
+      flagEqual = false;
+      PRINT("MISMATCH");
     }
-    TEST_ASSERT_EQUAL(true, flagEqual);
-    env5HwControllerFpgaPowersOff();
+  }
+  TEST_ASSERT_EQUAL(true, flagEqual);
+  env5HwControllerFpgaPowersOff();
 }
 
 void testEchoDoesntMatchManipulatedTestData() {
-    env5HwControllerFpgaPowersOn();
-    modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
-    uint8_t result[16] = {0};
-    modelPredict(testData, sizeof(testData), result, sizeof(result));
+  env5HwControllerFpgaPowersOn();
+  modelDeploy(echoSkeletonSector * flashGetBytesPerSector(&flashConfig), echoSkeletonId);
+  uint8_t result[16] = {0};
+  modelPredict(testData, sizeof(testData), result, sizeof(result));
 
-    bool flagEqual = true;
-    for (int i = 0; i < sizeof(result); i++) {
-        if (result[i] != testData[i] + 1) {
-            flagEqual = false;
-        }
+  bool flagEqual = true;
+  for (int i = 0; i < sizeof(result); i++) {
+    if (result[i] != testData[i] + 1) {
+      flagEqual = false;
     }
-    TEST_ASSERT_EQUAL(false, flagEqual);
-    env5HwControllerFpgaPowersOff();
+  }
+  TEST_ASSERT_EQUAL(false, flagEqual);
+  env5HwControllerFpgaPowersOff();
 }
 
 int main(void) {
-    initialize();
-    UNITY_BEGIN();
-    RUN_TEST(testDeployReturnsTrueWithValidAddressAndID);
-    RUN_TEST(testDeployReturnsFalseWithInvalidAcceleratorId);
-    RUN_TEST(testDeployReturnsFalseWithInvalidAcceleratorAddress);
+  initialize();
+  UNITY_BEGIN();
+  RUN_TEST(testDeployReturnsTrueWithValidAddressAndID);
+  RUN_TEST(testDeployReturnsFalseWithInvalidAcceleratorId);
+  RUN_TEST(testDeployReturnsFalseWithInvalidAcceleratorAddress);
 
-    RUN_TEST(testGetIDFromSkeletonReturnsCorrectIdAfterDeploy);
+  RUN_TEST(testGetIDFromSkeletonReturnsCorrectIdAfterDeploy);
 
-    RUN_TEST(testEchoMatchesGivenTestData);
-    RUN_TEST(testEchoDoesntMatchManipulatedTestData);
+  RUN_TEST(testEchoMatchesGivenTestData);
+  RUN_TEST(testEchoDoesntMatchManipulatedTestData);
 
-    UNITY_END();
-    deInit();
+  UNITY_END();
+  deInit();
 }

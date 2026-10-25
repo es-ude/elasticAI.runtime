@@ -6,6 +6,38 @@
   ...
 }: let
   unstablePkgs = import inputs.nixpkgs-unstable {system = pkgs.stdenv.system;};
+
+  # openXC7 toolchain (yosys + nextpnr-xilinx + Project X-Ray) for the Spartan-7
+  system = pkgs.stdenv.hostPlatform.system;
+  oxc = inputs.openxc7.packages.${system};
+  oxpkgs = inputs.openxc7.inputs.nixpkgs.legacyPackages.${system};
+  # nextpnr-xilinx needs OpenMP from LLVM on macOS
+  nextpnr = oxc.nextpnr.overrideAttrs (old: {
+    buildInputs =
+      (old.buildInputs or [])
+      ++ oxpkgs.lib.optionals oxpkgs.stdenv.hostPlatform.isDarwin [oxpkgs.llvmPackages.openmp];
+  });
+  chipdb = oxc.nextpnr-xilinx-chipdb.spartan7.override {inherit nextpnr;};
+  # Python modules that fasm2frames and the .bit to .bin conversion need
+  openxc7Python = pkgs.python312.withPackages (ps:
+    with ps; [
+      textx
+      pyyaml
+      simplejson
+      intervaltree
+      arpeggio
+      setuptools
+      future
+      sortedcontainers
+      cython
+      packaging
+      more-itertools
+      jaraco-functools
+    ]);
+  fasm2frames = pkgs.writeShellScriptBin "openxc7-fasm2frames" ''
+    export PYTHONPATH="${oxc.prjxray}/usr/share/python3:${oxc.fasm}/lib/python3.12/site-packages"
+    exec ${openxc7Python}/bin/python3 ${oxc.prjxray}/bin/fasm2frames "$@"
+  '';
 in {
   packages = let
     u = unstablePkgs;
@@ -25,7 +57,20 @@ in {
     pkgs.vale
     pkgs.lychee
     pkgs.markdownlint-cli
+    # open source FPGA toolchain, see examples/bitfiles/openxc7/README.md
+    pkgs.yosys
+    pkgs.openfpgaloader
+    nextpnr
+    oxc.prjxray
+    fasm2frames
   ];
+
+  env = {
+    NEXTPNR_XILINX_DIR = "${nextpnr}";
+    PRJXRAY_DB_DIR = "${nextpnr}/share/nextpnr/external/prjxray-db";
+    CHIPDB_DIR = "${chipdb}";
+    OPENXC7_PYTHON = "${openxc7Python}/bin/python3";
+  };
 
   languages.c.enable = true;
   languages.python = {
@@ -331,6 +376,13 @@ in {
       package = pkgs.bash;
       description = "run all hardware tests and print their result";
     };
+    format_docs = {
+      exec = ''
+        git ls-files -z '*.md' | xargs -0 ${pkgs.markdownlint-cli}/bin/markdownlint --fix
+      '';
+      package = pkgs.bash;
+      description = "apply markdownlint to all markdown files";
+    };
   };
 
   tasks = {
@@ -401,7 +453,7 @@ in {
     };
     "fix:doc-lint" = {
       exec = ''
-        git ls-files -z '*.md' | xargs -0 ${pkgs.markdownlint-cli}/bin/markdownlint --fix
+        format_docs
       '';
     };
   };

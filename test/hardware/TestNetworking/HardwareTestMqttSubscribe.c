@@ -17,38 +17,36 @@
 
 queue_t postings;
 
-void deliver(posting_t posting) {
-    freeRtosQueueWrapperPushFromInterrupt(postings, &posting);
-}
+void deliver(posting_t posting) { freeRtosQueueWrapperPushFromInterrupt(postings, &posting); }
 
 void _Noreturn receiverTask(void) {
-    PRINT("===== STARTING TEST =====");
+  PRINT("===== STARTING TEST =====");
 
-    protocolSubscribeForData("integTestTwin", "testSub1", (subscriber_t){.deliver = deliver});
-    protocolSubscribeForData("integTestTwin", "testSub2", (subscriber_t){.deliver = deliver});
+  protocolSubscribeForData("integTestTwin", "testSub1", (subscriber_t){.deliver = deliver});
+  protocolSubscribeForData("integTestTwin", "testSub2", (subscriber_t){.deliver = deliver});
 
-    while (1) {
-        posting_t post;
-        if (freeRtosQueueWrapperPop(postings, &post)) {
-            PRINT("Received Message: '%s' via '%s'", post.data, post.topic);
-            free(post.data);
-            free(post.topic);
-        }
-        freeRtosTaskWrapperTaskSleep(1000);
+  while (1) {
+    posting_t post;
+    if (freeRtosQueueWrapperPop(postings, &post)) {
+      PRINT("Received Message: '%s' via '%s'", post.data, post.topic);
+      free(post.data);
+      free(post.topic);
     }
+    freeRtosTaskWrapperTaskSleep(1000);
+  }
 }
 
 int main() {
-    initHardwareTest();
-    connectToNetwork();
-    connectToMqttBroker();
+  initHardwareTest();
+  connectToNetwork();
+  connectToMqttBroker();
 
-    publishAliveStatusMessageWithMandatoryAttributes(
-        (status_t){.type = "enV5", .state = STATUS_STATE_ONLINE});
+  publishAliveStatusMessageWithMandatoryAttributes(
+      (status_t){.type = "enV5", .state = STATUS_STATE_ONLINE});
 
-    postings = freeRtosQueueWrapperCreate(10, sizeof(posting_t));
+  postings = freeRtosQueueWrapperCreate(10, sizeof(posting_t));
 
-    freeRtosTaskWrapperRegisterTask(enterBootModeTask, "watchdog_update", 0, FREERTOS_CORE_1);
-    freeRtosTaskWrapperRegisterTask(receiverTask, "receive", 0, FREERTOS_CORE_0);
-    freeRtosTaskWrapperStartScheduler();
+  freeRtosTaskWrapperRegisterTask(enterBootModeTask, "watchdog_update", 0, FREERTOS_CORE_1);
+  freeRtosTaskWrapperRegisterTask(receiverTask, "receive", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperStartScheduler();
 }

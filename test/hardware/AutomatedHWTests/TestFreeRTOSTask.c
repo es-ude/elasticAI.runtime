@@ -27,69 +27,68 @@ bool countTask1NewValue = false;
 bool countTask2NewValue = false;
 
 void init() {
-    stdio_init_all();
-    while (!stdio_usb_connected()) {}
-    env5HwControllerInit();
+  stdio_init_all();
+  while (!stdio_usb_connected()) {
+  }
+  env5HwControllerInit();
 }
 void setUp(void) {}
 void tearDown(void) {}
-void deInit() {
-    rom_reset_usb_boot(0, 0);
-}
+void deInit() { rom_reset_usb_boot(0, 0); }
 
 void countTask1() {
-    for (int i = 0; i < 10; i++) {
-        val1 = i;
-        countTask1NewValue = true;
+  for (int i = 0; i < 10; i++) {
+    val1 = i;
+    countTask1NewValue = true;
 
-        while (countTask1NewValue) {
-            vTaskDelay(10);
-        }
+    while (countTask1NewValue) {
+      vTaskDelay(10);
     }
+  }
 }
 
 void countTask2() {
-    for (int i = 0; i < 10; i++) {
-        val2 = i;
-        countTask2NewValue = true;
+  for (int i = 0; i < 10; i++) {
+    val2 = i;
+    countTask2NewValue = true;
 
-        while (countTask2NewValue) {
-            vTaskDelay(10);
-        }
+    while (countTask2NewValue) {
+      vTaskDelay(10);
     }
+  }
 }
 
 void testBothTaskValuesEqualExternalCounter() {
-    bool bothTaskValuesEqualExternalCounter = true;
+  bool bothTaskValuesEqualExternalCounter = true;
 
-    for (int i = 0; i < 10; i++) {
-        while (!countTask1NewValue || !countTask2NewValue) {
-            vTaskDelay(10);
-        }
-        PRINT_DEBUG("val1 = %d, val2 = %d\n, i = %d", val1, val2, i);
-        if (i != val1 || i != val2) {
-            bothTaskValuesEqualExternalCounter = false;
-            break;
-        }
-        countTask1NewValue = false;
-        countTask2NewValue = false;
+  for (int i = 0; i < 10; i++) {
+    while (!countTask1NewValue || !countTask2NewValue) {
+      vTaskDelay(10);
     }
+    PRINT_DEBUG("val1 = %d, val2 = %d\n, i = %d", val1, val2, i);
+    if (i != val1 || i != val2) {
+      bothTaskValuesEqualExternalCounter = false;
+      break;
+    }
+    countTask1NewValue = false;
+    countTask2NewValue = false;
+  }
 
-    TEST_ASSERT_EQUAL(true, bothTaskValuesEqualExternalCounter);
+  TEST_ASSERT_EQUAL(true, bothTaskValuesEqualExternalCounter);
 }
 
 void testRunnerTask() {
-    freeRtosTaskWrapperRegisterTask(countTask1, "count_task_1", 0, FREERTOS_CORE_0);
-    freeRtosTaskWrapperRegisterTask(countTask2, "count_task_2", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperRegisterTask(countTask1, "count_task_1", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperRegisterTask(countTask2, "count_task_2", 0, FREERTOS_CORE_0);
 
-    UNITY_BEGIN();
-    RUN_TEST(testBothTaskValuesEqualExternalCounter);
-    UNITY_END();
-    deInit();
+  UNITY_BEGIN();
+  RUN_TEST(testBothTaskValuesEqualExternalCounter);
+  UNITY_END();
+  deInit();
 }
 
 int main(void) {
-    init();
-    freeRtosTaskWrapperRegisterTask(testRunnerTask, "test_runner_task", 0, FREERTOS_CORE_0);
-    freeRtosTaskWrapperStartScheduler();
+  init();
+  freeRtosTaskWrapperRegisterTask(testRunnerTask, "test_runner_task", 0, FREERTOS_CORE_0);
+  freeRtosTaskWrapperStartScheduler();
 }
