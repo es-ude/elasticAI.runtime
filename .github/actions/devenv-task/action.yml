@@ -1,0 +1,45 @@
+name: "Run devenv tasks"
+description: "Install nix and devenv, restore the ccache directory and run devenv tasks with the ci profile"
+inputs:
+  tasks:
+    description: "space separated devenv tasks, their dependencies run first"
+    required: true
+  profile:
+    description: "devenv profile, `lint` skips the firmware toolchain"
+    default: "ci"
+  cache-key:
+    description: "ccache key prefix, leave empty to skip ccache"
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - uses: cachix/install-nix-action@v31
+    - uses: cachix/cachix-action@v17
+      with:
+        name: devenv
+    - name: install devenv.sh
+      shell: bash
+      run: nix profile add nixpkgs#devenv
+
+    - name: restore compiler cache
+      if: inputs.cache-key != ''
+      uses: actions/cache@v6
+      with:
+        path: .ccache
+        key: ${{ inputs.cache-key }}-${{ github.sha }}
+        restore-keys: ${{ inputs.cache-key }}-
+
+    # the `ci` and `lint` profiles skip the FPGA toolchain, which is slow to build and not needed here
+    - name: run tasks
+      shell: bash
+      env:
+        CCACHE_DIR: ${{ github.workspace }}/.ccache
+        CCACHE_MAXSIZE: 500M
+      run: devenv --profile ${{ inputs.profile }} tasks run -m before ${{ inputs.tasks }}
+
+    - name: ccache statistics
+      if: inputs.cache-key != ''
+      shell: bash
+      env:
+        CCACHE_DIR: ${{ github.workspace }}/.ccache
+      run: devenv --profile ${{ inputs.profile }} shell -- ccache --show-stats

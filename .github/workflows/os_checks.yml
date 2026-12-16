@@ -1,0 +1,35 @@
+name: "OS checks"
+# Reusable: tests and builds on one operating system.
+# The firmware is only built once the unit tests of the same OS pass.
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: "runner label"
+        required: true
+        type: string
+
+jobs:
+  unit-test:
+    runs-on: ${{ inputs.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/devenv-task
+        with:
+          tasks: check:unit-test
+          cache-key: ccache-${{ inputs.os }}-unit-test
+
+  pico:
+    name: pico-${{ matrix.target }}
+    needs: unit-test
+    runs-on: ${{ inputs.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [debug, release]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/devenv-task
+        with:
+          tasks: check:build-pico-${{ matrix.target }}
+          cache-key: ccache-${{ inputs.os }}-pico-${{ matrix.target }}

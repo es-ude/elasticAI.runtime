@@ -39,42 +39,66 @@
     exec ${openxc7Python}/bin/python3 ${oxc.prjxray}/bin/fasm2frames "$@"
   '';
 in {
+  imports = [./nix/options.nix];
+
+  # `devenv --profile ci ...` skips the FPGA toolchain,
+  # `devenv --profile lint ...` additionally skips the firmware toolchain
+  profiles.ci.module = {
+    fpga.enable = false;
+    # compiler cache, persisted between CI runs
+    env = {
+      CMAKE_C_COMPILER_LAUNCHER = "ccache";
+      CMAKE_CXX_COMPILER_LAUNCHER = "ccache";
+      CMAKE_ASM_COMPILER_LAUNCHER = "ccache";
+    };
+  };
+  profiles.lint.module = {
+    fpga.enable = false;
+    firmware.enable = false;
+  };
+
   packages = let
     u = unstablePkgs;
-  in [
-    pkgs.git
-    pkgs.findutils
-    pkgs.cocogitto
-    pkgs.clang-tools
-    pkgs.gcc
-    pkgs.cmake
-    pkgs.ninja
-    pkgs.graphviz
-    u.gcc-arm-embedded-13
-    u.picotool
-    pkgs.minicom
-    pkgs.mosquitto
-    pkgs.vale
-    pkgs.lychee
-    pkgs.markdownlint-cli
+  in
+    [
+      pkgs.git
+      pkgs.findutils
+      pkgs.cocogitto
+      pkgs.clang-tools
+      pkgs.vale
+      pkgs.lychee
+      pkgs.markdownlint-cli
+    ]
+    ++ lib.optionals config.firmware.enable [
+      pkgs.ccache
+      pkgs.gcc
+      pkgs.cmake
+      pkgs.ninja
+      pkgs.graphviz
+      u.gcc-arm-embedded-13
+      u.picotool
+      pkgs.minicom
+      pkgs.mosquitto
+    ]
     # open source FPGA toolchain, see examples/bitfiles/openxc7/README.md
-    pkgs.yosys
-    pkgs.openfpgaloader
-    nextpnr
-    oxc.prjxray
-    fasm2frames
-  ];
+    ++ lib.optionals config.fpga.enable [
+      pkgs.yosys
+      pkgs.openfpgaloader
+      nextpnr
+      oxc.prjxray
+      fasm2frames
+    ];
 
-  env = {
+  env = lib.mkIf config.fpga.enable {
     NEXTPNR_XILINX_DIR = "${nextpnr}";
     PRJXRAY_DB_DIR = "${nextpnr}/share/nextpnr/external/prjxray-db";
     CHIPDB_DIR = "${chipdb}";
     OPENXC7_PYTHON = "${openxc7Python}/bin/python3";
   };
 
-  languages.c.enable = true;
+  languages.c.enable = config.firmware.enable;
   languages.python = {
-    enable = true;
+    enable = config.firmware.enable;
     package = pkgs.python312;
     venv.enable = true;
     venv.quiet = true;
@@ -385,38 +409,41 @@ in {
     };
   };
 
-  tasks = {
-    "prepare:cmake" = {
-      exec = ''
-        setup_cmake
-        clean_cmake
-      '';
-      before = ["build:unit-test" "build:debug-targets" "build:release-targets"];
+  tasks = let
+    configure = preset: "cmake --preset ${preset}";
+  in {
+    # one configure/build chain per preset so CI can run them as independent jobs
+    "prepare:unit-test" = {
+      exec = configure "unit_test";
+      before = ["build:unit-test"];
+    };
+    "prepare:debug-targets" = {
+      exec = configure "env5_rev2_debug";
+      before = ["build:debug-targets"];
+    };
+    "prepare:release-targets" = {
+      exec = configure "env5_rev2_release";
+      before = ["build:release-targets"];
     };
     "build:unit-test" = {
-      exec = ''
-        build_unit_tests
-      '';
+      exec = "build_unit_tests";
       before = ["check:unit-test"];
     };
     "build:debug-targets" = {
-      exec = ''
-        build_pico_debug
-      '';
-      before = ["check:build-pico-targets"];
+      exec = "build_pico_debug";
+      before = ["check:build-pico-debug"];
     };
     "build:release-targets" = {
-      exec = ''
-        build_pico_release
-      '';
-      before = ["check:build-pico-targets"];
+      exec = "build_pico_release";
+      before = ["check:build-pico-release"];
     };
     "check:unit-test" = {
-      exec = ''
-        ctest --preset unit_test
-      '';
+      exec = "ctest --preset unit_test";
     };
-    "check:build-pico-targets" = {
+    "check:build-pico-debug" = {
+      exec = "true";
+    };
+    "check:build-pico-release" = {
       exec = "true";
     };
     "check:commit-lint" = {

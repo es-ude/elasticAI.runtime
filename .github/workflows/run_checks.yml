@@ -6,26 +6,31 @@ on:
     branches:
       - "main"
 
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # commit and code style do not depend on the file system, run them once
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # cog check needs the history back to the latest tag
+          fetch-depth: 0
+      - uses: ./.github/actions/devenv-task
+        with:
+          profile: lint
+          tasks: check:commit-lint check:code-lint check:doc-style
+
+  # macos stays to catch file name resolution differences between the file systems
   checks:
+    name: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: cachix/install-nix-action@v31
-      - uses: cachix/cachix-action@v17
-        with:
-          name: devenv
-      - name: install devenv.sh
-        run: nix profile add nixpkgs#devenv
-
-      - name: activate devenv shell and test environment
-        run: devenv test
-
-      - name: run checks
-        run: devenv tasks run -m before check
+    uses: ./.github/workflows/os_checks.yml
+    with:
+      os: ${{ matrix.os }}
