@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/devenv-task
         with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
           profile: lint
           tasks: check:commit-lint check:code-lint check:doc-style
 
@@ -34,3 +35,5 @@ jobs:
     uses: ./.github/workflows/os_checks.yml
     with:
       os: ${{ matrix.os }}
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}

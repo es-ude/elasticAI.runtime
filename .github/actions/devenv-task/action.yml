@@ -7,6 +7,9 @@ inputs:
   profile:
     description: "devenv profile, `lint` skips the firmware toolchain"
     default: "ci"
+  cachix-auth-token:
+    description: "token to push to the elasticai-runtime cachix cache, leave empty to only pull"
+    default: ""
   cache-key:
     description: "ccache key prefix, leave empty to skip ccache"
     default: ""
@@ -16,7 +19,10 @@ runs:
     - uses: cachix/install-nix-action@v31
     - uses: cachix/cachix-action@v17
       with:
-        name: devenv
+        name: elasticai-runtime
+        # keep pulling the public devenv cache as well
+        extraPullNames: devenv
+        authToken: ${{ inputs.cachix-auth-token }}
     - name: install devenv.sh
       shell: bash
       run: nix profile add nixpkgs#devenv
