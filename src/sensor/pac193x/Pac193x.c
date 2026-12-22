@@ -335,9 +335,10 @@ pac193xErrorCode_t pac193xReadEnergyForAllChannels(pac193xSensorConfiguration_t 
                                                    pac193xEnergyMeasurements_t *measurements) {
   pac193xErrorCode_t errorCode;
 
-  /* read values counter */
+  /* block read: CTRL (1 byte), ACC_COUNT (3 bytes), VPOWERn_ACC (6 bytes per channel) */
   uint8_t responseBuffer[28];
-  errorCode = pac193xInternalGetDataFromSensor(sensor, responseBuffer, 3, PAC193X_CMD_CTRL);
+  errorCode = pac193xInternalGetDataFromSensor(sensor, responseBuffer, sizeof(responseBuffer),
+                                               PAC193X_CMD_CTRL);
   if (errorCode != PAC193X_NO_ERROR) {
     return PAC193X_RECEIVE_DATA_ERROR;
   }
