@@ -51,6 +51,7 @@ static void initializeBmi323(void) {
       sleep_ms(500);
       continue;
     }
+    break;
   }
   PRINT("BMI323 initialized");
 }
