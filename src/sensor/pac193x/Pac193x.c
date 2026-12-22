@@ -423,8 +423,9 @@ pac193xInternalSetDefaultConfiguration(pac193xSensorConfiguration_t sensor) {
     return PAC193X_INIT_ERROR;
   }
 
-  /* 1024 samples/s, enable single-shot mode, disable alert/overflow pin */
-  errorCode = pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, 0b00010000);
+  /* 1024 samples/s, enable single-shot mode, use SLOW pin as ALERT pin (no alerts enabled),
+   * otherwise a high level on this pin forces 8 samples/s */
+  errorCode = pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, 0b00011000);
   if (errorCode != PAC193X_NO_ERROR) {
     return PAC193X_INIT_ERROR;
   }
