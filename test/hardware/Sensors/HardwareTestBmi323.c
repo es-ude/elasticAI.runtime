@@ -244,18 +244,18 @@ static void initializeTemperature(void) {
 static void getTemperatureData() {
   bmi323ErrorCode_t errorCode;
   uint16_t interruptStatus;
-  float *temperature;
-  float *sensorTime;
+  float temperature;
+  float sensorTime;
   uint8_t index = 0;
   while (index <= LIMIT) {
     errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, &interruptStatus);
     if (interruptStatus & BMI3_INT_STATUS_TEMP_DRDY) {
-      errorCode = bmi323GetTemperature(bmi323, temperature);
+      errorCode = bmi323GetTemperature(bmi323, &temperature);
       if (errorCode != BMI323_OK) {
         PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
         return;
       }
-      errorCode = bmi323GetSensorTime(bmi323, sensorTime);
+      errorCode = bmi323GetSensorTime(bmi323, &sensorTime);
       if (errorCode != BMI323_OK) {
         PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
         return;
