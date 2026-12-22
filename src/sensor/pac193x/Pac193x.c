@@ -42,10 +42,11 @@ pac193xErrorCode_t pac193xPowerUpSensor(pac193xSensorConfiguration_t sensor) {
     return PAC193X_INIT_ERROR;
   }
 
-  gpioSetPin(sensor.powerPin, GPIO_PIN_LOW);
+  /* PWRDN is active low */
+  gpioSetPin(sensor.powerPin, GPIO_PIN_HIGH);
 
-  /* sleep to make sure the sensor is idle  */
-  sleep_for_ms(10);
+  /* the first refresh command is allowed 20ms after power up */
+  sleep_for_ms(20);
 
   return PAC193X_NO_ERROR;
 }
@@ -56,7 +57,7 @@ pac193xErrorCode_t pac193xPowerDownSensor(pac193xSensorConfiguration_t sensor) {
     return PAC193X_INIT_ERROR;
   }
 
-  gpioSetPin(sensor.powerPin, GPIO_PIN_HIGH);
+  gpioSetPin(sensor.powerPin, GPIO_PIN_LOW);
 
   return PAC193X_NO_ERROR;
 }

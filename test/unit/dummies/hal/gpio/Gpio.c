@@ -20,6 +20,12 @@ gpioErrorCode_t gpioEnablePullUp(gpioPin_t pin) {
   return GPIO_NO_ERROR;
 }
 
-void gpioSetPin(gpioPin_t pin, gpioPinMode_t mode) { /* Just here to satisfy the compiler */ }
+int gpioUnittestSetPinCalls = 0;
+gpioPinMode_t gpioUnittestLastMode;
+
+void gpioSetPin(gpioPin_t pin, gpioPinMode_t mode) {
+  gpioUnittestSetPinCalls++;
+  gpioUnittestLastMode = mode;
+}
 
 bool gpioGetPin(gpioPin_t pin) { return true; }
