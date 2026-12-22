@@ -139,7 +139,7 @@ static void testAccelerometer(void) {
 
 static void initializeGyroscope(void) {
   bmi323ErrorCode_t errorCode;
-  bmi323FeatureConfiguration_t config[0];
+  bmi323FeatureConfiguration_t config[1];
   config[0].type = BMI323_GYRO;
   errorCode = bmi323GetSensorConfiguration(bmi323, 1, config);
   if (errorCode != BMI323_OK) {
