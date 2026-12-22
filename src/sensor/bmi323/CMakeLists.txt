@@ -12,19 +12,14 @@ add_library(external_bmi323_bosch_lib "${bmi323_SOURCE_DIR}/bmi3.c"
 target_include_directories(external_bmi323_bosch_lib
                            PUBLIC "${bmi323_SOURCE_DIR}")
 
-if(_BUILDING_FOR_HARDWARE)
-  add_library(Bmi323 Bmi323.c)
-  target_include_directories(Bmi323 PUBLIC include)
-  target_link_libraries(Bmi323 PRIVATE
-    external_bmi323_bosch_lib
-    Common
-    Pico::pico_stdlib
-    Sleep
-    Spi
-  )
-else()
-  add_library(Bmi323 INTERFACE)
-  target_include_directories(Bmi323 INTERFACE include)
-endif()
+add_library(Bmi323 Bmi323.c)
+target_include_directories(Bmi323 PUBLIC include)
+target_link_libraries(Bmi323
+  PUBLIC external_bmi323_bosch_lib
+  PRIVATE Common Sleep Spi)
 
-target_link_libraries(Bmi323 INTERFACE external_bmi323_bosch_lib)
+if(_BUILDING_FOR_HARDWARE)
+  target_link_libraries(Bmi323 PRIVATE Pico::pico_stdlib)
+else()
+  target_link_libraries(Bmi323 PRIVATE m)
+endif()
