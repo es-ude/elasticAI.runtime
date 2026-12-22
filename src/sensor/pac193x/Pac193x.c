@@ -177,6 +177,8 @@ pac193xErrorCode_t pac193xRefreshData(pac193xSensorConfiguration_t sensor) {
   }
 
   PRINT_DEBUG("pac193xInternalRefreshV successful");
+  /* registers are stable 1ms after a refresh */
+  sleep_for_ms(1);
   return PAC193X_NO_ERROR;
 }
 
@@ -191,6 +193,8 @@ pac193xErrorCode_t pac193xRefreshDataAndResetAccumulator(pac193xSensorConfigurat
   }
 
   PRINT_DEBUG("refresh successful");
+  /* registers are stable 1ms after a refresh */
+  sleep_for_ms(1);
   return PAC193X_NO_ERROR;
 }
 /* endregion GENERAL FUNCTIONS */
