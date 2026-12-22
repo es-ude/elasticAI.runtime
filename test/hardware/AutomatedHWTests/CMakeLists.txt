@@ -144,4 +144,21 @@ if (_BUILDING_FOR_HARDWARE)
             unity
     )
     create_enV5_executable(TestBmi323)
+
+    add_executable(TestPac193x TestPac193x.c)
+    target_link_libraries(TestPac193x PRIVATE
+            Common
+            EnV5HwConfiguration
+            EnV5HwController
+            I2c
+            Pac193x
+            Sleep
+
+            Pico::pico_stdlib
+            Pico::pico_bootrom
+            Pico::hardware_i2c
+
+            unity
+    )
+    create_enV5_executable(TestPac193x)
 endif ()
