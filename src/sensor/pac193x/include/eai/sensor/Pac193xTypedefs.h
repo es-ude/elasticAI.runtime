@@ -52,10 +52,10 @@ typedef struct pac193xSensorConfiguration {
     uint8_t powerPin;
     float rSense[4];
     pac193xUsedChannels_t
-        usedChannels; /*!< Channels to be used.
-                       * \Note Some channels might be disabled by the ctrl-register.
-                       */
-    pac193xSampleRate_t sampleRate;
+        usedChannels;               /*!< Channels to be used.
+                                     * \Note Some channels might be disabled by the ctrl-register.
+                                     */
+    pac193xSampleRate_t sampleRate; /*!< Unused, the driver reads the rate from the sensor. */
 } pac193xSensorConfiguration_t;
 
 typedef enum pac193xChannel {

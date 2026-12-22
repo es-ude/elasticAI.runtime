@@ -75,6 +75,9 @@ static pac193xErrorCode_t pac193xInternalGetDataFromSensor(pac193xSensorConfigur
 
 /* region SETUP MEASUREMENTS */
 
+static pac193xErrorCode_t pac193xInternalGetLatchedSampleRate(pac193xSensorConfiguration_t sensor,
+                                                              uint8_t *sampleRate);
+
 static bool pac193xInternalCheckChannelIsActive(pac193xUsedChannels_t usedChannels,
                                                 pac193xChannel_t channelToTest);
 

@@ -156,8 +156,6 @@ pac193xErrorCode_t pac193xSetSampleRate(pac193xSensorConfiguration_t sensor,
     return PAC193X_INIT_ERROR;
   }
 
-  sensor.sampleRate = sampleRate;
-
   return PAC193X_NO_ERROR;
 }
 
@@ -359,6 +357,12 @@ pac193xErrorCode_t pac193xReadEnergyForAllChannels(pac193xSensorConfiguration_t 
     return PAC193X_RECEIVE_DATA_ERROR;
   }
 
+  uint8_t sampleRate;
+  errorCode = pac193xInternalGetLatchedSampleRate(sensor, &sampleRate);
+  if (errorCode != PAC193X_NO_ERROR) {
+    return PAC193X_RECEIVE_DATA_ERROR;
+  }
+
   measurements->overflow = responseBuffer[0] & 0x01;
 
   measurements->numberOfAccumulatedValues =
@@ -370,8 +374,7 @@ pac193xErrorCode_t pac193xReadEnergyForAllChannels(pac193xSensorConfiguration_t 
     if (pac193xInternalCheckChannelIsActive(sensor.usedChannels, channel)) {
       energy[channel] = pac193xInternalCalculateEnergy(
           pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[4 + 6 * channel], 6),
-          sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(channel)],
-          sensor.sampleRate);
+          sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(channel)], sampleRate);
     }
   }
   measurements->energyChannel1 = energy[0];
@@ -414,7 +417,6 @@ pac193xInternalSetDefaultConfiguration(pac193xSensorConfiguration_t sensor) {
   if (errorCode != PAC193X_NO_ERROR) {
     return PAC193X_INIT_ERROR;
   }
-  sensor.sampleRate = PAC193X_8_SAMPLES_PER_SEC;
 
   /* sets measurement to unipolar mode */
   errorCode = pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_NEG_PWR, 0b00000000);
@@ -495,6 +497,20 @@ pac193xInternalGetDataFromSensor(pac193xSensorConfiguration_t sensor, uint8_t *r
   }
 
   return pac193xInternalReceiveDataFromSensor(sensor, responseBuffer, sizeOfResponseBuffer);
+}
+
+static pac193xErrorCode_t pac193xInternalGetLatchedSampleRate(pac193xSensorConfiguration_t sensor,
+                                                              uint8_t *sampleRate) {
+  /* CTRL_LAT holds the settings which belong to the data in the result registers */
+  uint8_t ctrlLatched;
+  pac193xErrorCode_t errorCode =
+      pac193xInternalGetDataFromSensor(sensor, &ctrlLatched, 1, PAC193X_CMD_CTRL_LAT);
+  if (errorCode != PAC193X_NO_ERROR) {
+    return errorCode;
+  }
+
+  *sampleRate = ctrlLatched >> 6;
+  return PAC193X_NO_ERROR;
 }
 
 static bool pac193xInternalCheckChannelIsActive(pac193xUsedChannels_t usedChannels,
@@ -628,12 +644,20 @@ static pac193xErrorCode_t pac193xInternalGetData(pac193xSensorConfiguration_t se
     return errorCode;
   }
 
+  uint8_t sampleRate = 0;
+  if (valueToMeasure == PAC193X_ENERGY) {
+    errorCode = pac193xInternalGetLatchedSampleRate(sensor, &sampleRate);
+    if (errorCode != PAC193X_NO_ERROR) {
+      return errorCode;
+    }
+  }
+
   /* transform raw data */
   uint64_t rawValue = pac193xInternalTransformResponseBufferToUInt64(
       responseBuffer, properties.sizeOfResponseBuffer);
   *value = (*properties.calculationFunction)(
       rawValue, sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(channel)],
-      sensor.sampleRate);
+      sampleRate);
 
   return PAC193X_NO_ERROR;
 }

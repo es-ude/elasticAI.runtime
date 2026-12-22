@@ -296,7 +296,8 @@ void pac193xGetMeasurementForChannelReadCorrectValueEnergy(void) {
       ((uint64_t)byteZero << 16) | ((uint64_t)byteZero << 8) | (uint64_t)byteZero;
 
   float powerFSR = 3.2f / SENSOR.rSense[usedChannelIndex];
-  expectedValue = (float)expected_rawValue * powerFSR / (pac193xInternalEnergyDenominator * 8.0f);
+  /* rate comes from CTRL_LAT of the sensor: byteZero >> 6 => 64 samples/s */
+  expectedValue = (float)expected_rawValue * powerFSR / (pac193xInternalEnergyDenominator * 64.0f);
 
   pac193xGetMeasurementForChannel(SENSOR, PAC193X_CHANNEL02, PAC193X_ENERGY, &actualValue);
 
@@ -464,6 +465,17 @@ void readEnergyReturnsValuesOfAllChannels(void) {
   TEST_ASSERT_EQUAL_FLOAT(expectedEnergy(4, 4.0f, 1024), energy.energyChannel4);
 }
 
+void readEnergyUsesSampleRateLatchedByTheSensor(void) {
+  pac193xSensorConfiguration_t sensor = fakeSensor(0b1111);
+  fakeSetAccumulators();
+  fakeSetRegister(0x24, PAC193X_256_SAMPLES_PER_SEC << 6);
+  pac193xEnergyMeasurements_t energy;
+
+  pac193xReadEnergyForAllChannels(sensor, &energy);
+
+  TEST_ASSERT_EQUAL_FLOAT(expectedEnergy(1, 0.5f, 256), energy.energyChannel1);
+}
+
 void readEnergyKeepsChannelOrderIfChannelsAreDisabled(void) {
   pac193xSensorConfiguration_t sensor = fakeSensor(0b0101);
   pac193xSetChannelsInUse(sensor);
@@ -571,6 +583,7 @@ int main(void) {
   RUN_TEST(pac193xGetAllMeasurementsForChannelReturnReceiveDataErrorIfAckMissing);
   RUN_TEST(pac193xGetAllMeasurementsForChannelReadSuccessful);
   RUN_TEST(readEnergyReturnsValuesOfAllChannels);
+  RUN_TEST(readEnergyUsesSampleRateLatchedByTheSensor);
   RUN_TEST(readEnergyKeepsChannelOrderIfChannelsAreDisabled);
   RUN_TEST(averageCurrentIsReadFromAverageRegister);
   RUN_TEST(accumulatorCountCanBeReadForEveryChannel);
