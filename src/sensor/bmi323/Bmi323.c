@@ -173,7 +173,7 @@ bmi323ErrorCode_t bmi323GetTemperature(bmi323SensorConfiguration_t *sensor,
   if (errorCode != BMI323_OK) {
     return errorCode;
   }
-  *temperatureInDegreeCelsius = (float)temperature / 512.0f + 23.0f;
+  *temperatureInDegreeCelsius = (float)(int16_t)temperature / 512.0f + 23.0f;
   return errorCode;
 }
 
