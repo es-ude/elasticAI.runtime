@@ -48,7 +48,7 @@ static void initializeBmi323(void) {
     errorCode = bmi323Init(bmi323, &spi);
     if (errorCode != BMI323_OK) {
       PRINT("\033Initialise bmi323 failed\033; bmi323_ERROR: %02X", errorCode);
-      sleep_ms(500);
+      sleep_for_ms(500);
       continue;
     }
     break;
