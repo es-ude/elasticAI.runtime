@@ -8,6 +8,7 @@
 
 #include "eai/Common.h"
 #include "eai/hal/EnV5HwConfiguration.h"
+#include "eai/hal/EnV5HwController.h"
 #include "eai/hal/I2c.h"
 #include "eai/sensor/Pac193x.h"
 #include "eai/sensor/Pac193xTypedefs.h"
@@ -56,8 +57,22 @@ static void sensorTest(pac193xSensorConfiguration_t sensor) {
     return;
   }
 
+  /* only count samples of the following window */
+  errorCode = pac193xRefreshDataAndResetAccumulator(sensor);
+  if (errorCode != PAC193X_NO_ERROR) {
+    PRINT("  \033[0;31mFAILED\033[0m; pac193x_ERROR: %02X", errorCode);
+    return;
+  }
+
   /* wait to gather samples */
   sleep_ms(2000);
+
+  /* latch the gathered samples into the result registers */
+  errorCode = pac193xRefreshData(sensor);
+  if (errorCode != PAC193X_NO_ERROR) {
+    PRINT("  \033[0;31mFAILED\033[0m; pac193x_ERROR: %02X", errorCode);
+    return;
+  }
 
   pac193xEnergyMeasurements_t measurements;
   errorCode = pac193xReadEnergyForAllChannels(sensor, &measurements);
@@ -81,6 +96,9 @@ static void sensorTest(pac193xSensorConfiguration_t sensor) {
 static void enterBootMode() { reset_usb_boot(0, 0); }
 
 int main(void) {
+  /* initialize GPIOs of the board, FPGA is powered off afterwards */
+  env5HwControllerInit();
+
   /* enable print to console */
   stdio_init_all();
   // wait for user console to connect
@@ -113,8 +131,21 @@ int main(void) {
     sleep_ms(500);
   }
 
+  PRINT("===== START INIT PAC_2 =====");
+  while (1) {
+    errorCode = pac193xInit(sensor2);
+    if (errorCode == PAC193X_NO_ERROR) {
+      PRINT("Initialised PAC193X sensor 2.\n");
+      break;
+    }
+    PRINT("Initialise PAC193X failed; pac193x_ERROR: %02X\n", errorCode);
+    sleep_ms(500);
+  }
+
   PRINT("===== START TEST =====");
-  PRINT("Please press 1 (sensor 1), 2 (sensor 2) or b (Boot mode) for a task to perform.");
+  PRINT(
+      "Please press 1 (sensor 1), 2 (sensor 2), e (enable FPGA), d (disable FPGA) or b (Boot mode) "
+      "for a task to perform.");
   while (1) {
     char input = getchar_timeout_us(10000000); /* 10 seconds timeout */
 
@@ -125,11 +156,21 @@ int main(void) {
     case '2':
       sensorTest(sensor2);
       break;
+    case 'e':
+      env5HwControllerFpgaPowersOn();
+      PRINT("FPGA powered on.");
+      break;
+    case 'd':
+      env5HwControllerFpgaPowersOff();
+      PRINT("FPGA powered off.");
+      break;
     case 'b':
       enterBootMode();
       break;
     default:
-      PRINT("Please press 1 (sensor 1), 2 (sensor 2) or b (Boot mode) for a task to perform.");
+      PRINT("Please press 1 (sensor 1), 2 (sensor 2), e (enable FPGA), d (disable FPGA) or b (Boot "
+            "mode) "
+            "for a task to perform.");
       break;
     }
   }
