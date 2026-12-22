@@ -61,7 +61,7 @@ typedef struct bmi3_int_pin_config bmi323InterruptConfig_t;
 typedef struct bmi3_map_int bmi323InterruptMapping_t;
 
 /*!
- * @brief struct holding the configuration for an interrupt register
+ * @brief interrupt register to select
  * @ingroup bmi323Types
  */
 typedef enum bmi323InterruptRegister {
@@ -94,13 +94,13 @@ typedef struct bmi3_sens_config bmi323FeatureConfiguration_t;
 typedef struct bmi3_st_result bmi323TestResults_t;
 
 /*!
- * @brief result of selb calibration run
+ * @brief result of self calibration run
  * @ingroup bmi323Types
  */
 typedef struct bmi3_self_calib_rslt bmi323SelfCalibrationResults_t;
 
 /*!
- * @brief struct holding sensor read from the sensor
+ * @brief struct holding data read from the sensor
  * @ingroup bmi323Types
  */
 typedef struct bmi3_sensor_data bmi323SensorData_t;
@@ -112,7 +112,7 @@ typedef struct bmi3_sensor_data bmi323SensorData_t;
 typedef struct bmi3_fifo_frame bmi323FifoFrame_t;
 
 /*!
- * @brief struct to hold extracted accelerator/gyroscope data from FIFO frame
+ * @brief struct to hold extracted accelerometer/gyroscope data from FIFO frame
  * @ingroup bmi323Types
  */
 typedef struct bmi3_fifo_sens_axes_data bmi323AxesData_t;
@@ -133,7 +133,7 @@ typedef struct bmi3_fifo_temperature_data bmi323TemperatureData_t;
  * @defgroup bmi323APIConfig API for the general sensor configuration
  * @brief Functions to initialize/Configure the sensor in general
  *
- * @important We highly recommend using the "enV5_hw_configuration"-library
+ * @important We highly recommend using the "EnV5HwConfiguration" library
  */
 
 /*!
@@ -141,8 +141,9 @@ typedef struct bmi3_fifo_temperature_data bmi323TemperatureData_t;
  * @ingroup bmi323APIConfig
  *
  * @code
- * void bmi323Init (
- *      bmi323SensorConfiguration_t *sensor
+ * bmi323ErrorCode_t bmi323Init (
+ *      bmi323SensorConfiguration_t *sensor,
+ *      spiConfiguration_t *spi
  * );
  * @endcode
  *
@@ -155,7 +156,7 @@ bmi323ErrorCode_t bmi323Init(bmi323SensorConfiguration_t *sensor, spiConfigurati
 
 /*!
  * @brief get data from register
- * @ingroup bmi323GeneralAPI
+ * @ingroup bmi323APIConfig
  *
  * @code
  * bmi323ErrorCode_t bmi323GetRegister (
@@ -202,35 +203,15 @@ bmi323ErrorCode_t bmi323SetRegister(bmi323SensorConfiguration_t *sensor, uint8_t
  * @code
  * bmi323ErrorCode_t bmi323EnableFeature (
  *      bmi323SensorConfiguration_t *sensor,
- *      bmi323Features *features
+ *      bmi323Features_t *features
  * );
  * @endcode
  *
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
- * @param[in] features Features to be enabled
+ * @param[in] features struct with one enable flag for each feature
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  *
- * @Features
- * @verbatim
- * Features                 |  Value
- * -------------------------|-----------
- * BMI323_ACCEL             |      0
- * BMI323_GYRO              |      1
- * BMI323_SIG_MOTION        |      2
- * BMI323_ANY_MOTION        |      3
- * BMI323_NO_MOTION         |      4
- * BMI323_STEP_DETECTOR     |      5
- * BMI323_STEP_COUNTER      |      6
- * BMI323_TILT              |      7
- * BMI323_ORIENTATION       |      8
- * BMI323_FLAT              |      9
- * BMI323_WAKEUP            |     10
- * BMI323_I3C_SYC           |     11
- * BMI323_GYRO_GAIN_UPDATE  |     12
- * BMI323_TEMP              |     16
- * BMI323_GYRO_SELF_OFF     |     18
- * @endverbatim
  *
  */
 bmi323ErrorCode_t bmi323EnableFeature(bmi323SensorConfiguration_t *sensor,
@@ -244,7 +225,7 @@ bmi323ErrorCode_t bmi323EnableFeature(bmi323SensorConfiguration_t *sensor,
  * bmi323ErrorCode_t bmi323SetSensorConfiguration (
  *      bmi323SensorConfiguration_t *sensor,
  *      uint8_t numberOfFeatures,
- *      bmi323FeatureConfiguration *config
+ *      bmi323FeatureConfiguration_t *config
  * );
  * @endcode
  *
@@ -254,7 +235,7 @@ bmi323ErrorCode_t bmi323EnableFeature(bmi323SensorConfiguration_t *sensor,
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  *
- * @Features
+ * @par Features
  * @verbatim
  * Features                 |  Value
  * -------------------------|-----------
@@ -263,16 +244,15 @@ bmi323ErrorCode_t bmi323EnableFeature(bmi323SensorConfiguration_t *sensor,
  * BMI323_SIG_MOTION        |      2
  * BMI323_ANY_MOTION        |      3
  * BMI323_NO_MOTION         |      4
- * BMI323_STEP_DETECTOR     |      5
- * BMI323_STEP_COUNTER      |      6
- * BMI323_TILT              |      7
- * BMI323_ORIENTATION       |      8
- * BMI323_FLAT              |      9
- * BMI323_WAKEUP            |     10
- * BMI323_I3C_SYC           |     11
- * BMI323_GYRO_GAIN_UPDATE  |     12
- * BMI323_TEMP              |     16
- * BMI323_GYRO_SELF_OFF     |     18
+ * BMI323_STEP_COUNTER      |      5
+ * BMI323_TILT              |      6
+ * BMI323_ORIENTATION       |      7
+ * BMI323_FLAT              |      8
+ * BMI323_TAP               |      9
+ * BMI323_ALT_ACCEL         |     10
+ * BMI323_ALT_GYRO          |     11
+ * BMI323_ALT_AUTO_CONFIG   |     12
+ * BMI3_TEMP                |     13
  * @endverbatim
  *
  */
@@ -288,7 +268,7 @@ bmi323ErrorCode_t bmi323SetSensorConfiguration(bmi323SensorConfiguration_t *sens
  * bmi323ErrorCode_t bmi323GetSensorConfiguration(
  *      bmi323SensorConfiguration_t *sensor,
  *      uint8_t numberOfFeatures,
- *      bmi323FeatureConfiguration *config
+ *      bmi323FeatureConfiguration_t *config
  * );
  * @endcode
  *
@@ -298,7 +278,7 @@ bmi323ErrorCode_t bmi323SetSensorConfiguration(bmi323SensorConfiguration_t *sens
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  *
- * @Features
+ * @par Features
  * @verbatim
  * Features                 |  Value
  * -------------------------|-----------
@@ -307,16 +287,15 @@ bmi323ErrorCode_t bmi323SetSensorConfiguration(bmi323SensorConfiguration_t *sens
  * BMI323_SIG_MOTION        |      2
  * BMI323_ANY_MOTION        |      3
  * BMI323_NO_MOTION         |      4
- * BMI323_STEP_DETECTOR     |      5
- * BMI323_STEP_COUNTER      |      6
- * BMI323_TILT              |      7
- * BMI323_ORIENTATION       |      8
- * BMI323_FLAT              |      9
- * BMI323_WAKEUP            |     10
- * BMI323_I3C_SYC           |     11
- * BMI323_GYRO_GAIN_UPDATE  |     12
- * BMI323_TEMP              |     16
- * BMI323_GYRO_SELF_OFF     |     18
+ * BMI323_STEP_COUNTER      |      5
+ * BMI323_TILT              |      6
+ * BMI323_ORIENTATION       |      7
+ * BMI323_FLAT              |      8
+ * BMI323_TAP               |      9
+ * BMI323_ALT_ACCEL         |     10
+ * BMI323_ALT_GYRO          |     11
+ * BMI323_ALT_AUTO_CONFIG   |     12
+ * BMI3_TEMP                |     13
  * @endverbatim
  *
  */
@@ -369,7 +348,7 @@ bmi323ErrorCode_t bmi323SetInterruptConfig(bmi323SensorConfiguration_t *sensor,
  * @code
  * bmi323ErrorCode_t bmi323SetInterruptMapping(
  *      bmi323SensorConfiguration_t *sensor,
- *      bmi323InterruptMapping mapping
+ *      bmi323InterruptMapping_t mapping
  * );
  * @endcode
  *
@@ -382,7 +361,7 @@ bmi323ErrorCode_t bmi323SetInterruptMapping(bmi323SensorConfiguration_t *sensor,
                                             bmi323InterruptMapping_t mapping);
 
 /*!
- * @brief set the interrupt configuration of the sensor
+ * @brief read the interrupt status of the sensor
  * @ingroup bmi323APIConfig
  *
  * @code
@@ -410,7 +389,7 @@ bmi323ErrorCode_t bmi323GetInterruptStatus(bmi323SensorConfiguration_t *sensor,
  * @code
  * bmi323ErrorCode_t bmi323GetRemappingOfAxes(
  *      bmi323SensorConfiguration_t *sensor,
- *      bmi323AxesRemap *remapping
+ *      bmi323AxesRemap_t *remapping
  * );
  * @endcode
  *
@@ -429,7 +408,7 @@ bmi323ErrorCode_t bmi323GetRemappingOfAxes(bmi323SensorConfiguration_t *sensor,
  * @code
  * bmi323ErrorCode_t bmi323SetRemappingOfAxes(
  *      bmi323SensorConfiguration_t *sensor,
- *      bmi323AxesRemap remapping
+ *      bmi323AxesRemap_t remapping
  * );
  * @endcode
  *
@@ -462,11 +441,11 @@ bmi323ErrorCode_t bmi323SetRemappingOfAxes(bmi323SensorConfiguration_t *sensor,
 * @endcode
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
  * @param[in] numberOfFeatures number of sensor features to read from
- * @param[out]data array holding the buffer to store the read data
+ * @param[out] data array holding the buffer to store the read data
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  *
- * @Features
+ * @par Features
  * @verbatim
  * Features                 |  Value
  * -------------------------|-----------
@@ -475,16 +454,15 @@ bmi323ErrorCode_t bmi323SetRemappingOfAxes(bmi323SensorConfiguration_t *sensor,
  * BMI323_SIG_MOTION        |      2
  * BMI323_ANY_MOTION        |      3
  * BMI323_NO_MOTION         |      4
- * BMI323_STEP_DETECTOR     |      5
- * BMI323_STEP_COUNTER      |      6
- * BMI323_TILT              |      7
- * BMI323_ORIENTATION       |      8
- * BMI323_FLAT              |      9
- * BMI323_WAKEUP            |     10
- * BMI323_I3C_SYC           |     11
- * BMI323_GYRO_GAIN_UPDATE  |     12
- * BMI323_TEMP              |     16
- * BMI323_GYRO_SELF_OFF     |     18
+ * BMI323_STEP_COUNTER      |      5
+ * BMI323_TILT              |      6
+ * BMI323_ORIENTATION       |      7
+ * BMI323_FLAT              |      8
+ * BMI323_TAP               |      9
+ * BMI323_ALT_ACCEL         |     10
+ * BMI323_ALT_GYRO          |     11
+ * BMI323_ALT_AUTO_CONFIG   |     12
+ * BMI3_TEMP                |     13
  * @endverbatim
  *
 
@@ -495,6 +473,13 @@ bmi323ErrorCode_t bmi323GetData(bmi323SensorConfiguration_t *sensor, uint8_t num
 /*!
  * @brief read temperature from the sensor
  * @ingroup bmi323APIData
+ *
+ * @code
+ * bmi323ErrorCode_t bmi323GetTemperature(
+ *          bmi323SensorConfiguration_t *sensor,
+ *          float *temperatureInDegreeCelsius
+ * );
+ * @endcode
  *
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
  * @param[out] temperatureInDegreeCelsius pointer to float where the temperature in degree celsius
@@ -510,14 +495,15 @@ bmi323ErrorCode_t bmi323GetTemperature(bmi323SensorConfiguration_t *sensor,
  * @ingroup bmi323APIData
  *
  * @code
- * bmi323ErrorCode_t bmi323GetTemperature(
- *          bmi323SensorConfiguration_t * sensor,
+ * bmi323ErrorCode_t bmi323GetSensorTime(
+ *          bmi323SensorConfiguration_t *sensor,
  *          float *timeInSeconds
  * );
  * @endcode
  *
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
- * @param[in] timeInSeconds pointer to float where the time in seconds since power up will be stored
+ * @param[out] timeInSeconds pointer to float where the time in seconds since power up will be
+ * stored
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
@@ -536,7 +522,7 @@ bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, float
  * @endcode
  *
  * @param[in] rawValue raw value to be converted
- * @param[in] range dps range for value conversion
+ * @param[in] range gyroscope range (BMI3_GYR_RANGE_*), unknown values give 0
  * @param[in] resolution bit width of the raw value
  *
  * @returns value in degree per second
@@ -556,7 +542,7 @@ float bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution);
  * @endcode
  *
  * @param[in] rawValue raw value to be converted
- * @param[in] range mps2 range for value conversion
+ * @param[in] range accelerometer range (BMI3_ACC_RANGE_*), unknown values give 0
  * @param[in] resolution bit width of the raw value
  *
  * @returns value in meter per second squared
@@ -573,7 +559,7 @@ float bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution);
 
 /*!
  * @brief setup/enable/disable FIFO buffer
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323SetFifoConfiguration(
@@ -583,8 +569,8 @@ float bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution);
  * @endcode
  *
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
- * @param enable[in] bool to disable/enable FIFO buffer
- * @param configuration[in] fifo configuration
+ * @param[in] enable bool to disable/enable FIFO buffer
+ * @param[in] configuration fifo configuration
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
@@ -593,7 +579,7 @@ bmi323ErrorCode_t bmi323SetFifoConfiguration(bmi323SensorConfiguration_t *sensor
 
 /*!
  * @brief get FIFO buffer configuration
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323GetFifoConfiguration(
@@ -613,7 +599,7 @@ bmi323ErrorCode_t bmi323GetFifoConfiguration(bmi323SensorConfiguration_t *sensor
 
 /*!
  * @brief get FIFO buffer length
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323GetFifoLength(
@@ -631,7 +617,7 @@ bmi323ErrorCode_t bmi323GetFifoLength(bmi323SensorConfiguration_t *sensor, uint1
 
 /*!
  * @brief get FIFO buffer frame
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323GetFifoFrame(
@@ -649,7 +635,7 @@ bmi323ErrorCode_t bmi323GetFifoFrame(bmi323SensorConfiguration_t *sensor, bmi323
 
 /*!
  * @brief retrieve accelerometer data from FIFO frame
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323ExtractAcceleratorData(
@@ -670,7 +656,7 @@ bmi323ErrorCode_t bmi323ExtractAcceleratorData(bmi323SensorConfiguration_t *sens
 
 /*!
  * @brief retrieve gyroscope data from FIFO frame
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323ExtractGyroscopeData(
@@ -691,7 +677,7 @@ bmi323ErrorCode_t bmi323ExtractGyroscopeData(bmi323SensorConfiguration_t *sensor
 
 /*!
  * @brief retrieve temperature data from FIFO frame
- * @ingroup bmi323APIData
+ * @ingroup bmi323APIFifo
  *
  * @code
  * bmi323ErrorCode_t bmi323ExtractTemperatureData(
@@ -722,7 +708,7 @@ bmi323ErrorCode_t bmi323ExtractTemperatureData(bmi323SensorConfiguration_t *sens
 
 /*!
  * @brief send command to the sensor
- * @ingroup bmi323APICommand
+ * @ingroup bmi323APICommands
  *
  * @code
  * bmi323ErrorCode_t bmi323SendCommand(
@@ -744,7 +730,6 @@ bmi323ErrorCode_t bmi323ExtractTemperatureData(bmi323SensorConfiguration_t *sens
  * BMI3_CMD_SELF_CALIB_ABORT      |  0x0200
  * BMI3_CMD_I3C_TCSYNC_UPDATE     |  0x0201
  * BMI3_CMD_AXIS_MAP_UPDATE       |  0x300
- * BMI3_CMD_USR_GAIN_OFFS_UPDATE  |  0x301
  * BMI3_CMD_1                     |  0x64AD
  * BMI3_CMD_2                     |  0xD3AC
  * BMI3_CMD_SOFT_RESET            |  0xDEAF
@@ -777,7 +762,7 @@ bmi323ErrorCode_t bmi323SoftReset(bmi323SensorConfiguration_t *sensor);
 * bmi323ErrorCode_t bmi323PerformSelfTest(
 *      bmi323SensorConfiguration_t *sensor,
 *      uint8_t features,
-*      bmi323TestResults
+*      bmi323TestResults_t *results
 * );
 * @endcode
  *
@@ -808,7 +793,7 @@ bmi323ErrorCode_t bmi323PerformSelfTest(bmi323SensorConfiguration_t *sensor, uin
 *      bmi323SensorConfiguration_t *sensor,
 *      uint8_t selfCalibrationFeature,
 *      uint8_t applyCorrection,
-*      bmi323SelfCalibrationResults* results
+*      bmi323SelfCalibrationResults_t *results
 * );
 * @endcode
  *
@@ -829,7 +814,7 @@ bmi323ErrorCode_t bmi323PerformSelfTest(bmi323SensorConfiguration_t *sensor, uin
  * @verbatim
  * Apply Correction       | Value
  * -----------------------|------
- * BMI2_SC_APPLY_CORR_DIS | 0
+ * BMI3_SC_APPLY_CORR_DIS | 0
  * BMI3_SC_APPLY_CORR_EN  | 4
  * @endverbatim
  *

@@ -79,7 +79,7 @@ static float getMaxMps2ForRange(uint8_t range) {
 
 /* region PUBLIC FUNCTIONS */
 
-/* region CONFIGRATION */
+/* region CONFIGURATION */
 
 bmi323ErrorCode_t bmi323Init(bmi323SensorConfiguration_t *sensor, spiConfiguration_t *spi) {
   bmi323ErrorCode_t errorCode;

@@ -29,7 +29,7 @@
 ## Basic usage example
 
 ```C title=main.c
-#include "CException.h"
+#include "hardware/spi.h"
 
 #include "eai/hal/EnV5HwConfiguration.h"
 #include "eai/hal/Spi.h"
@@ -50,20 +50,18 @@ spiConfiguration_t spi = {
 bmi323SensorConfiguration_t bmi323 = {0};
 
 int main(void) {
-  CEXCEPTION_T exception;
-  Try {
-    spiInit(&spi); // initialize SPI bus
-    bmi323Init(&bmi323, &spi); // initialize sensor
+  spiInit(&spi); // initialize SPI bus
 
-    uint8_t chipId[2];
-    data_t idData = {.data = chipId, .length = sizeof(chipId)};
-    bmi323GetRegister(&bmi323, BMI3_REG_CHIP_ID, &idData); // read sensor ID
-  }
-  Catch (exception) {
-    return exception;
+  bmi323ErrorCode_t errorCode = bmi323Init(&bmi323, &spi); // initialize sensor
+  if (errorCode != BMI323_OK) {
+    return errorCode;
   }
 
-  return 0;
+  uint8_t chipId[2];
+  data_t idData = {.data = chipId, .length = sizeof(chipId)};
+  errorCode = bmi323GetRegister(&bmi323, BMI3_REG_CHIP_ID, &idData); // read sensor ID
+
+  return errorCode;
 }
 ```
 
@@ -71,7 +69,6 @@ int main(void) {
 add_executable(my-bmi323-app main.c)
 target_link_libraries(my-bmi323-app PRIVATE
       Bmi323
-      CException
       EnV5HwConfiguration
       Spi)
 create_enV5_executable(my-bmi323-app)
