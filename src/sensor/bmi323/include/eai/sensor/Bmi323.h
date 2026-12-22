@@ -389,7 +389,7 @@ bmi323ErrorCode_t bmi323SetInterruptMapping(bmi323SensorConfiguration_t *sensor,
  * bmi323ErrorCode_t bmi323GetInterruptStatus (
  *          bmi323SensorConfiguration_t *sensor,
  *          bmi323InterruptRegister_t interruptRegister,
- *          uint16_t interruptState
+ *          uint16_t *interruptState
  * );
  * @endcode
  *
@@ -401,7 +401,7 @@ bmi323ErrorCode_t bmi323SetInterruptMapping(bmi323SensorConfiguration_t *sensor,
  */
 bmi323ErrorCode_t bmi323GetInterruptStatus(bmi323SensorConfiguration_t *sensor,
                                            bmi323InterruptRegister_t interruptRegister,
-                                           uint16_t interruptState);
+                                           uint16_t *interruptState);
 
 /*!
  * @brief get remapping of axes

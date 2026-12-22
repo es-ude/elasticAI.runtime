@@ -136,12 +136,12 @@ bmi323ErrorCode_t bmi323SetInterruptMapping(bmi323SensorConfiguration_t *sensor,
 }
 bmi323ErrorCode_t bmi323GetInterruptStatus(bmi323SensorConfiguration_t *sensor,
                                            bmi323InterruptRegister_t interruptRegister,
-                                           uint16_t interruptState) {
+                                           uint16_t *interruptState) {
   bmi323ErrorCode_t errorCode;
   if (interruptRegister == BMI323_INTERRUPT_1) {
-    errorCode = bmi323_get_int1_status(&interruptState, sensor);
+    errorCode = bmi323_get_int1_status(interruptState, sensor);
   } else if (interruptRegister == BMI323_INTERRUPT_2) {
-    errorCode = bmi323_get_int2_status(&interruptState, sensor);
+    errorCode = bmi323_get_int2_status(interruptState, sensor);
   } else {
     errorCode = BMI3_E_INVALID_INT_PIN;
   }

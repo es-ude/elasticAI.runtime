@@ -194,7 +194,7 @@ static void getGyroscopeData() {
   uint16_t interrupt;
   uint8_t index = 0;
   while (index <= LIMIT) {
-    errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, interrupt);
+    errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, &interrupt);
     if (errorCode != BMI323_OK) {
       PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
       return;
@@ -277,7 +277,7 @@ static void getTemperatureData() {
   float *sensorTime;
   uint8_t index = 0;
   while (index <= LIMIT) {
-    errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, interruptStatus);
+    errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, &interruptStatus);
     if (interruptStatus & BMI3_INT_STATUS_TEMP_DRDY) {
       errorCode = bmi323GetTemperature(bmi323, temperature);
       if (errorCode != BMI323_OK) {
