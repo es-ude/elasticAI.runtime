@@ -61,7 +61,7 @@ static float getMaxDpsForRange(uint8_t range) {
   }
 }
 
-static float getMaxMps2ForRange(uint8_t range) {
+static float getMaxGForRange(uint8_t range) {
   switch (range) {
   case BMI3_ACC_RANGE_16G:
     return 16.0f;
@@ -211,14 +211,14 @@ bmi323ErrorCode_t bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resol
   if (mps2 == NULL) {
     return BMI323_ERROR_NULL_PTR;
   }
-  float mps2Range = getMaxMps2ForRange(range);
-  if (mps2Range == 0) {
+  float gRange = getMaxGForRange(range);
+  if (gRange == 0) {
     return BMI323_ERROR_INVALID_INPUT;
   }
   float maxValue = powf(2.0f, (float)resolution);
   float halfScale = maxValue / 2.0f;
-  PRINT_DEBUG("maxVal=%f, hScale=%f; mps2=%f", maxValue, halfScale, mps2Range);
-  *mps2 = (GRAVITY_EARTH * (float)rawValue * mps2Range) / halfScale;
+  PRINT_DEBUG("maxVal=%f, hScale=%f; mps2=%f", maxValue, halfScale, gRange);
+  *mps2 = (GRAVITY_EARTH * (float)rawValue * gRange) / halfScale;
   PRINT_DEBUG("Result=%f", *mps2);
   return BMI323_OK;
 }
@@ -245,8 +245,8 @@ bmi323ErrorCode_t bmi323GetFifoFrame(bmi323SensorConfiguration_t *sensor,
                                      bmi323FifoFrame_t *frame) {
   return bmi323_read_fifo_data(frame, sensor);
 }
-bmi323ErrorCode_t bmi323ExtractAcceleratorData(bmi323SensorConfiguration_t *sensor,
-                                               bmi323FifoFrame_t *frame, bmi323AxesData_t *data) {
+bmi323ErrorCode_t bmi323ExtractAccelerometerData(bmi323SensorConfiguration_t *sensor,
+                                                 bmi323FifoFrame_t *frame, bmi323AxesData_t *data) {
   return bmi323_extract_accel(data, frame, sensor);
 }
 

@@ -644,7 +644,7 @@ bmi323ErrorCode_t bmi323GetFifoFrame(bmi323SensorConfiguration_t *sensor, bmi323
  * @ingroup bmi323APIFifo
  *
  * @code
- * bmi323ErrorCode_t bmi323ExtractAcceleratorData(
+ * bmi323ErrorCode_t bmi323ExtractAccelerometerData(
  *      bmi323SensorConfiguration_t *sensor,
  *      bmi323FifoFrame_t *frame,
  *      bmi323AxesData_t *data
@@ -657,8 +657,8 @@ bmi323ErrorCode_t bmi323GetFifoFrame(bmi323SensorConfiguration_t *sensor, bmi323
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
-bmi323ErrorCode_t bmi323ExtractAcceleratorData(bmi323SensorConfiguration_t *sensor,
-                                               bmi323FifoFrame_t *frame, bmi323AxesData_t *data);
+bmi323ErrorCode_t bmi323ExtractAccelerometerData(bmi323SensorConfiguration_t *sensor,
+                                                 bmi323FifoFrame_t *frame, bmi323AxesData_t *data);
 
 /*!
  * @brief retrieve gyroscope data from FIFO frame
