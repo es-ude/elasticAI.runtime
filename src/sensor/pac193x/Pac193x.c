@@ -108,11 +108,18 @@ pac193xErrorCode_t pac193xSetChannelsInUse(pac193xSensorConfiguration_t sensor) 
 }
 
 pac193xErrorCode_t pac193xStartAccumulation(pac193xSensorConfiguration_t sensor) {
-  /* samplerate = 1024, disable sleep, disable single-show-mode,
+  uint8_t ctrlRegister;
+  if (PAC193X_NO_ERROR !=
+      pac193xInternalGetDataFromSensor(sensor, &ctrlRegister, 1, PAC193X_CMD_CTRL)) {
+    return PAC193X_INIT_ERROR;
+  }
+
+  /* keep sample rate, disable sleep, disable single-shot-mode,
    * enable alert, enable overflow alert
    */
+  ctrlRegister = (ctrlRegister & 0xC0) | 0b00001010;
   if (PAC193X_NO_ERROR !=
-      pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, 0b00001010)) {
+      pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, ctrlRegister)) {
     return PAC193X_INIT_ERROR;
   }
 
@@ -412,8 +419,8 @@ pac193xInternalSetDefaultConfiguration(pac193xSensorConfiguration_t sensor) {
     return PAC193X_INIT_ERROR;
   }
 
-  /* enable single-shot mode, enable slow mode, disable alert/overflow pin */
-  errorCode = pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, 0b11010000);
+  /* 1024 samples/s, enable single-shot mode, disable alert/overflow pin */
+  errorCode = pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CTRL, 0b00010000);
   if (errorCode != PAC193X_NO_ERROR) {
     return PAC193X_INIT_ERROR;
   }

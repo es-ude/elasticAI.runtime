@@ -56,10 +56,11 @@ pac193xErrorCode_t pac193xInit(pac193xSensorConfiguration_t sensor);
 pac193xErrorCode_t pac193xSetChannelsInUse(pac193xSensorConfiguration_t sensor);
 
 /*!
- * @brief start continuous measurement as accumulator/average with 1024 samples/second
+ * @brief start continuous measurement as accumulator/average
+ *
+ * @important keeps the sample rate set by \a pac193xSetSampleRate (1024 samples/second after init)
  *
  * @param sensor[in]     configuration of the sensor to use
- * @param sampleRate[in] sample rate to be used
  * @return               returns the error code (0 if everything passed)
  */
 pac193xErrorCode_t pac193xStartAccumulation(pac193xSensorConfiguration_t sensor);
