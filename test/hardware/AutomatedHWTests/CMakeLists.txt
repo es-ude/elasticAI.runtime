@@ -127,4 +127,21 @@ if (_BUILDING_FOR_HARDWARE)
             unity
     )
     create_enV5_executable(TestAdxl345b)
+
+    add_executable(TestBmi323 TestBmi323.c)
+    target_link_libraries(TestBmi323 PRIVATE
+            Bmi323
+            Common
+            EnV5HwConfiguration
+            EnV5HwController
+            Sleep
+            Spi
+
+            Pico::pico_stdlib
+            Pico::pico_bootrom
+            Pico::hardware_spi
+
+            unity
+    )
+    create_enV5_executable(TestBmi323)
 endif ()
