@@ -83,7 +83,7 @@ static float getMaxMps2ForRange(uint8_t range) {
 
 bmi323ErrorCode_t bmi323Init(bmi323SensorConfiguration_t *sensor, spiConfiguration_t *spi) {
   bmi323ErrorCode_t errorCode;
-  if (sensor != NULL) {
+  if (sensor != NULL && spi != NULL) {
     sensor->intf = BMI3_SPI_INTF;
     sensor->read = bmi3_spi_read;
     sensor->write = bmi3_spi_write;
@@ -100,10 +100,16 @@ bmi323ErrorCode_t bmi323Init(bmi323SensorConfiguration_t *sensor, spiConfigurati
 
 bmi323ErrorCode_t bmi323GetRegister(bmi323SensorConfiguration_t *sensor, uint8_t address,
                                     data_t *data) {
+  if (data == NULL) {
+    return BMI323_ERROR_NULL_PTR;
+  }
   return bmi323_get_regs(address, data->data, data->length, sensor);
 }
 bmi323ErrorCode_t bmi323SetRegister(bmi323SensorConfiguration_t *sensor, uint8_t address,
                                     data_t *data) {
+  if (data == NULL) {
+    return BMI323_ERROR_NULL_PTR;
+  }
   return bmi323_set_regs(address, data->data, data->length, sensor);
 }
 
@@ -168,6 +174,9 @@ bmi323ErrorCode_t bmi323GetData(bmi323SensorConfiguration_t *sensor, uint8_t num
 
 bmi323ErrorCode_t bmi323GetTemperature(bmi323SensorConfiguration_t *sensor,
                                        float *temperatureInDegreeCelsius) {
+  if (temperatureInDegreeCelsius == NULL) {
+    return BMI323_ERROR_NULL_PTR;
+  }
   uint16_t temperature;
   bmi323ErrorCode_t errorCode = bmi323_get_temperature_data(&temperature, sensor);
   if (errorCode != BMI323_OK) {
