@@ -8,6 +8,7 @@
 
 #include "eai/Common.h"
 #include "eai/hal/EnV5HwConfiguration.h"
+#include "eai/hal/EnV5HwController.h"
 #include "eai/hal/I2c.h"
 #include "eai/sensor/Pac193x.h"
 
@@ -23,6 +24,19 @@ static void measureValue(pac193xSensorConfiguration_t sensor, pac193xChannel_t c
     return;
   }
   PRINT("VSource=%4.6fV", measurement);
+}
+
+/* in single-shot mode a refresh starts a new conversion and latches the previous one,
+ * so two refreshes are needed to read current values */
+static void updateValues(pac193xSensorConfiguration_t sensor) {
+  pac193xErrorCode_t errorCode = pac193xRefreshData(sensor);
+  if (errorCode == PAC193X_NO_ERROR) {
+    sleep_ms(10);
+    errorCode = pac193xRefreshData(sensor);
+  }
+  if (errorCode != PAC193X_NO_ERROR) {
+    PRINT("  \033[0;31mFAILED\033[0m; pac193x_ERROR: %02X", errorCode);
+  }
 }
 
 /* endregion HELPER */
@@ -65,6 +79,7 @@ static pac193xSensorConfiguration_t sensor2 = {
 
 static void getValuesFromSensor1() {
   PRINT("Requesting measurements for sensor 1.");
+  updateValues(sensor1);
   PRINT("  Measure channel SENSOR:");
   measureValue(sensor1, PAC193X_CHANNEL_SENSORS);
   PRINT("  Measure channel RAW:");
@@ -77,6 +92,7 @@ static void getValuesFromSensor1() {
 
 static void getValuesFromSensor2() {
   PRINT("Requesting measurements for sensor 2.");
+  updateValues(sensor2);
   PRINT("  Measure channel FPGA IO:");
   measureValue(sensor2, PAC193X_CHANNEL_FPGA_IO);
   PRINT("  Measure channel FPGA 1V8:");
@@ -127,9 +143,22 @@ static void getSerialNumber() {
   }
 }
 
+static void enableFpga() {
+  env5HwControllerFpgaPowersOn();
+  PRINT("FPGA powered on.");
+}
+
+static void disableFpga() {
+  env5HwControllerFpgaPowersOff();
+  PRINT("FPGA powered off.");
+}
+
 static void enterBootMode() { reset_usb_boot(0, 0); }
 
 int main(void) {
+  /* initialize GPIOs of the board, FPGA is powered off afterwards */
+  env5HwControllerInit();
+
   /* enable print to console */
   stdio_init_all();
   // wait for user console to connect
@@ -176,8 +205,8 @@ int main(void) {
   }
 
   PRINT("===== START TEST =====");
-  PRINT("Please enter i (product ID), 1 (sensor 1), 2 (sensor 2) or b (Boot mode) for a task to "
-        "perform.");
+  PRINT("Please enter i (product ID), 1 (sensor 1), 2 (sensor 2), e (enable FPGA), "
+        "d (disable FPGA) or b (Boot mode) for a task to perform.");
   while (1) {
     char input = getchar_timeout_us(10000000); /* 10 seconds timeout */
 
@@ -191,12 +220,18 @@ int main(void) {
     case '2':
       getValuesFromSensor2();
       break;
+    case 'e':
+      enableFpga();
+      break;
+    case 'd':
+      disableFpga();
+      break;
     case 'b':
       enterBootMode();
       break;
     default:
-      PRINT("Please enter i (product ID), 1 (sensor 1), 2 (sensor 2) or b (Boot mode) for a "
-            "task to perform.");
+      PRINT("Please enter i (product ID), 1 (sensor 1), 2 (sensor 2), e (enable FPGA), "
+            "d (disable FPGA) or b (Boot mode) for a task to perform.");
       break;
     }
   }
