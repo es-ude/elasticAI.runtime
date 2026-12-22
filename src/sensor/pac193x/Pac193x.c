@@ -76,12 +76,18 @@ pac193xErrorCode_t pac193xInit(pac193xSensorConfiguration_t sensor) {
 
 pac193xErrorCode_t pac193xSetChannelsInUse(pac193xSensorConfiguration_t sensor) {
   /* check if used channels are valid */
-  if (sensor.usedChannels.uint_channelsInUse > 0b00010000) {
+  if (sensor.usedChannels.uint_channelsInUse > 0b00001111) {
     return PAC193X_INIT_ERROR;
   }
 
   /* send configuration to sensor */
-  uint8_t channelsInUse = (sensor.usedChannels.uint_channelsInUse << 4) ^ 0xF0;
+  /* register has one "channel off" bit per channel, channel 1 is bit 7 */
+  uint8_t channelsInUse = 0;
+  for (uint8_t channel = 0; channel < 4; channel++) {
+    if (!pac193xInternalCheckChannelIsActive(sensor.usedChannels, channel)) {
+      channelsInUse |= 0x80 >> channel;
+    }
+  }
   pac193xErrorCode_t errorCode =
       pac193xInternalSendConfigurationToSensor(sensor, PAC193X_CMD_CHANNEL_DIS, channelsInUse);
   if (errorCode != PAC193X_NO_ERROR) {
