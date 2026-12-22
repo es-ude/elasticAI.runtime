@@ -514,40 +514,46 @@ bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, uint3
  * @ingroup bmi323APIData
  *
  * @code
- * float bmi323LsbToDps(
+ * bmi323ErrorCode_t bmi323LsbToDps(
  *       int16_t rawValue,
  *       uint8_t range,
- *       uint8_t resolution
+ *       uint8_t resolution,
+ *       float *dps
  * );
  * @endcode
  *
  * @param[in] rawValue raw value to be converted
- * @param[in] range gyroscope range (BMI3_GYR_RANGE_*), unknown values give 0
+ * @param[in] range gyroscope range (BMI3_GYR_RANGE_*)
  * @param[in] resolution bit width of the raw value
  *
- * @returns value in degree per second
+ * @param[out] dps converted value
+ *
+ * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
-float bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution);
+bmi323ErrorCode_t bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution, float *dps);
 
 /*!
  * @brief convert raw value to meter per second squared (MPS2)
  * @ingroup bmi323APIData
  *
  * @code
- * float bmi323LsbToMps2(
+ * bmi323ErrorCode_t bmi323LsbToMps2(
  *       int16_t rawValue,
  *       uint8_t range,
- *       uint8_t resolution
+ *       uint8_t resolution,
+ *       float *mps2
  * );
  * @endcode
  *
  * @param[in] rawValue raw value to be converted
- * @param[in] range accelerometer range (BMI3_ACC_RANGE_*), unknown values give 0
+ * @param[in] range accelerometer range (BMI3_ACC_RANGE_*)
  * @param[in] resolution bit width of the raw value
  *
- * @returns value in meter per second squared
+ * @param[out] mps2 converted value
+ *
+ * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
-float bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution);
+bmi323ErrorCode_t bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution, float *mps2);
 /* endregion DATA */
 
 /* region FIFO */

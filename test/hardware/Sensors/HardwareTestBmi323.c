@@ -117,9 +117,24 @@ static void getAccelerometerData() {
         return;
       }
       float x, y, z;
-      x = bmi323LsbToMps2(data[0].sens_data.acc.x, BMI3_ACC_RANGE_16G, bmi323[0].resolution);
-      y = bmi323LsbToMps2(data[0].sens_data.acc.y, BMI3_ACC_RANGE_16G, bmi323[0].resolution);
-      z = bmi323LsbToMps2(data[0].sens_data.acc.z, BMI3_ACC_RANGE_16G, bmi323[0].resolution);
+      errorCode =
+          bmi323LsbToMps2(data[0].sens_data.acc.x, BMI3_ACC_RANGE_16G, bmi323[0].resolution, &x);
+      if (errorCode != BMI323_OK) {
+        PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+        return;
+      }
+      errorCode =
+          bmi323LsbToMps2(data[0].sens_data.acc.y, BMI3_ACC_RANGE_16G, bmi323[0].resolution, &y);
+      if (errorCode != BMI323_OK) {
+        PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+        return;
+      }
+      errorCode =
+          bmi323LsbToMps2(data[0].sens_data.acc.z, BMI3_ACC_RANGE_16G, bmi323[0].resolution, &z);
+      if (errorCode != BMI323_OK) {
+        PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+        return;
+      }
 
       PRINT("%d:\n"
             "\tRange=%dg\n"
@@ -197,9 +212,24 @@ static void getGyroscopeData() {
       return;
     }
     float x, y, z;
-    x = bmi323LsbToDps(data[0].sens_data.gyr.x, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution);
-    y = bmi323LsbToDps(data[0].sens_data.gyr.y, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution);
-    z = bmi323LsbToDps(data[0].sens_data.gyr.z, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution);
+    errorCode =
+        bmi323LsbToDps(data[0].sens_data.gyr.x, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution, &x);
+    if (errorCode != BMI323_OK) {
+      PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+      return;
+    }
+    errorCode =
+        bmi323LsbToDps(data[0].sens_data.gyr.y, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution, &y);
+    if (errorCode != BMI323_OK) {
+      PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+      return;
+    }
+    errorCode =
+        bmi323LsbToDps(data[0].sens_data.gyr.z, BMI3_GYR_RANGE_2000DPS, bmi323[0].resolution, &z);
+    if (errorCode != BMI323_OK) {
+      PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
+      return;
+    }
 
     PRINT("%d:\n"
           "\tRange=%dDPS\n"

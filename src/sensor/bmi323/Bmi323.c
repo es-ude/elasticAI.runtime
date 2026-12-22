@@ -181,24 +181,37 @@ bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, uint3
   return bmi323_get_sensor_time(timeInTicks, sensor);
 }
 
-float bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution) {
+bmi323ErrorCode_t bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution, float *dps) {
+  if (dps == NULL) {
+    return BMI323_ERROR_NULL_PTR;
+  }
+  float dpsRange = getMaxDpsForRange(range);
+  if (dpsRange == 0) {
+    return BMI323_ERROR_INVALID_INPUT;
+  }
   float maxValue = powf(2.0f, (float)resolution);
   float halfScale = maxValue / 2.0f;
-  float dpsRange = getMaxDpsForRange(range);
   PRINT_DEBUG("maxVal=%f, hScale=%f; dps=%f", maxValue, halfScale, dpsRange);
-  float value = (dpsRange / halfScale) * ((float)rawValue);
-  PRINT_DEBUG("Result=%f", value);
-  return value;
+  *dps = (dpsRange / halfScale) * ((float)rawValue);
+  PRINT_DEBUG("Result=%f", *dps);
+  return BMI323_OK;
 }
 
-float bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution) {
+bmi323ErrorCode_t bmi323LsbToMps2(int16_t rawValue, uint8_t range, uint8_t resolution,
+                                  float *mps2) {
+  if (mps2 == NULL) {
+    return BMI323_ERROR_NULL_PTR;
+  }
+  float mps2Range = getMaxMps2ForRange(range);
+  if (mps2Range == 0) {
+    return BMI323_ERROR_INVALID_INPUT;
+  }
   float maxValue = powf(2.0f, (float)resolution);
   float halfScale = maxValue / 2.0f;
-  float mps2Range = getMaxMps2ForRange(range);
   PRINT_DEBUG("maxVal=%f, hScale=%f; mps2=%f", maxValue, halfScale, mps2Range);
-  float value = (GRAVITY_EARTH * (float)rawValue * mps2Range) / halfScale;
-  PRINT_DEBUG("Result=%f", value);
-  return value;
+  *mps2 = (GRAVITY_EARTH * (float)rawValue * mps2Range) / halfScale;
+  PRINT_DEBUG("Result=%f", *mps2);
+  return BMI323_OK;
 }
 
 /* endregion DATA */
