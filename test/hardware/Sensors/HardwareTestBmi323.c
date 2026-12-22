@@ -72,7 +72,7 @@ static void getChipId(void) {
 static void initializeAccelerometer(void) {
   bmi323ErrorCode_t errorCode;
   bmi323InterruptMapping_t mapping = {.acc_drdy_int = BMI323_INTERRUPT_1};
-  bmi323SetInterruptMapping(bmi323, mapping);
+  errorCode = bmi323SetInterruptMapping(bmi323, mapping);
   if (errorCode != BMI323_OK) {
     PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
     return;
@@ -81,7 +81,7 @@ static void initializeAccelerometer(void) {
 
   bmi323FeatureConfiguration_t config[1];
   config[0].type = BMI323_ACCEL;
-  bmi323GetSensorConfiguration(bmi323, 1, config);
+  errorCode = bmi323GetSensorConfiguration(bmi323, 1, config);
   if (errorCode != BMI323_OK) {
     PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
     return;
@@ -91,7 +91,7 @@ static void initializeAccelerometer(void) {
   config[0].cfg.gyr.bwp = BMI3_ACC_BW_ODR_QUARTER;
   config[0].cfg.gyr.avg_num = BMI3_ACC_AVG1;
   config[0].cfg.gyr.gyr_mode = BMI3_ACC_MODE_NORMAL;
-  bmi323SetSensorConfiguration(bmi323, 1, config);
+  errorCode = bmi323SetSensorConfiguration(bmi323, 1, config);
   if (errorCode != BMI323_OK) {
     PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
     return;
@@ -111,7 +111,7 @@ static void getAccelerometerData() {
     if (interrupt & BMI3_INT_STATUS_ACC_DRDY) {
       bmi323SensorData_t data[1];
       data[0].type = BMI323_ACCEL;
-      bmi323GetData(bmi323, 1, data);
+      errorCode = bmi323GetData(bmi323, 1, data);
       if (errorCode != BMI323_OK) {
         PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
         return;
