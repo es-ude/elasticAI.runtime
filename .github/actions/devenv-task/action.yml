@@ -25,7 +25,8 @@ runs:
         authToken: ${{ inputs.cachix-auth-token }}
     - name: install devenv.sh
       shell: bash
-      run: nix profile add nixpkgs#devenv
+      # self-hosted runners may already provide devenv, do not change their nix profile
+      run: command -v devenv || nix profile add nixpkgs#devenv
 
     - name: restore compiler cache
       if: inputs.cache-key != ''

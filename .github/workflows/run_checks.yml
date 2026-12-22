@@ -34,6 +34,8 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     uses: ./.github/workflows/os_checks.yml
     with:
-      os: ${{ matrix.os }}
+      # set the repository variable MACOS_RUNNER to a runner label to run the macos jobs on a
+      # self-hosted runner, unset it to use the GitHub runner. Pull requests from forks never use it.
+      os: ${{ matrix.os == 'macos-latest' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MACOS_RUNNER || matrix.os }}
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
