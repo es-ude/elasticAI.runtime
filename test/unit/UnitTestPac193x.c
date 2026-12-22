@@ -460,6 +460,20 @@ void readEnergyReturnsValuesOfAllChannels(void) {
   TEST_ASSERT_EQUAL_FLOAT(expectedEnergy(4, 4.0f, 1024), energy.energyChannel4);
 }
 
+void readEnergyKeepsChannelOrderIfChannelsAreDisabled(void) {
+  pac193xSensorConfiguration_t sensor = fakeSensor(0b0101);
+  pac193xSetChannelsInUse(sensor);
+  fakeSetAccumulators();
+  pac193xEnergyMeasurements_t energy;
+
+  pac193xReadEnergyForAllChannels(sensor, &energy);
+
+  TEST_ASSERT_EQUAL_FLOAT(expectedEnergy(1, 0.5f, 1024), energy.energyChannel1);
+  TEST_ASSERT_EQUAL_FLOAT(0, energy.energyChannel2);
+  TEST_ASSERT_EQUAL_FLOAT(expectedEnergy(3, 2.0f, 1024), energy.energyChannel3);
+  TEST_ASSERT_EQUAL_FLOAT(0, energy.energyChannel4);
+}
+
 void averageCurrentIsReadFromAverageRegister(void) {
   pac193xSensorConfiguration_t sensor = fakeSensor(0b1111);
   fakeSetRegister(0x14, 0x8000);
@@ -532,6 +546,7 @@ int main(void) {
   RUN_TEST(pac193xGetAllMeasurementsForChannelReturnReceiveDataErrorIfAckMissing);
   RUN_TEST(pac193xGetAllMeasurementsForChannelReadSuccessful);
   RUN_TEST(readEnergyReturnsValuesOfAllChannels);
+  RUN_TEST(readEnergyKeepsChannelOrderIfChannelsAreDisabled);
   RUN_TEST(averageCurrentIsReadFromAverageRegister);
   RUN_TEST(accumulatorCountCanBeReadForEveryChannel);
   RUN_TEST(channelsInUseUsesBitOrderOfTheSensor);

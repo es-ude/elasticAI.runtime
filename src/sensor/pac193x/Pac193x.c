@@ -82,7 +82,7 @@ pac193xErrorCode_t pac193xSetChannelsInUse(pac193xSensorConfiguration_t sensor) 
 
   /* send configuration to sensor */
   /* register has one "channel off" bit per channel, channel 1 is bit 7 */
-  uint8_t channelsInUse = 0;
+  uint8_t channelsInUse = PAC193X_NO_SKIP;
   for (uint8_t channel = 0; channel < 4; channel++) {
     if (!pac193xInternalCheckChannelIsActive(sensor.usedChannels, channel)) {
       channelsInUse |= 0x80 >> channel;
@@ -354,22 +354,20 @@ pac193xErrorCode_t pac193xReadEnergyForAllChannels(pac193xSensorConfiguration_t 
   measurements->numberOfAccumulatedValues =
       pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[1], 3);
 
-  measurements->energyChannel1 = pac193xInternalCalculateEnergy(
-      pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[4], 6),
-      sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(PAC193X_CHANNEL01)],
-      sensor.sampleRate);
-  measurements->energyChannel2 = pac193xInternalCalculateEnergy(
-      pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[10], 6),
-      sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(PAC193X_CHANNEL02)],
-      sensor.sampleRate);
-  measurements->energyChannel3 = pac193xInternalCalculateEnergy(
-      pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[16], 6),
-      sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(PAC193X_CHANNEL03)],
-      sensor.sampleRate);
-  measurements->energyChannel4 = pac193xInternalCalculateEnergy(
-      pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[22], 6),
-      sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(PAC193X_CHANNEL04)],
-      sensor.sampleRate);
+  float energy[4];
+  for (uint8_t channel = 0; channel < 4; channel++) {
+    energy[channel] = 0;
+    if (pac193xInternalCheckChannelIsActive(sensor.usedChannels, channel)) {
+      energy[channel] = pac193xInternalCalculateEnergy(
+          pac193xInternalTransformResponseBufferToUInt64(&responseBuffer[4 + 6 * channel], 6),
+          sensor.rSense[pac193xInternalTranslateChannelToRSenseArrayIndex(channel)],
+          sensor.sampleRate);
+    }
+  }
+  measurements->energyChannel1 = energy[0];
+  measurements->energyChannel2 = energy[1];
+  measurements->energyChannel3 = energy[2];
+  measurements->energyChannel4 = energy[3];
 
   return PAC193X_NO_ERROR;
 }

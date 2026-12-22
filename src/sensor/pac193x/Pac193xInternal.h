@@ -11,6 +11,9 @@ typedef union pac193xInternalDataBuffer {
     uint8_t raw[8];
 } pac193xInternalDataBuffer_t;
 
+/*! CHANNEL_DIS register: do not skip registers of disabled channels on block reads */
+#define PAC193X_NO_SKIP 0x02
+
 /* region SENSOR COMMUNICATION */
 
 static pac193xErrorCode_t pac193xInternalCheckSensorAvailable(pac193xSensorConfiguration_t sensor);
