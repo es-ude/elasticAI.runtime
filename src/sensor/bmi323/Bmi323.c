@@ -35,7 +35,8 @@ static BMI3_INTF_RET_TYPE bmi3_spi_read(uint8_t reg_addr, uint8_t *reg_data, uin
 static BMI3_INTF_RET_TYPE bmi3_spi_write(uint8_t reg_addr, const uint8_t *reg_data, uint32_t len,
                                          void *intf_ptr) {
   data_t command = {.data = &reg_addr, .length = 1};
-  data_t data = {.data = reg_data, .length = len};
+  // spiWriteCommandAndDataBlocking only reads the buffer
+  data_t data = {.data = (uint8_t *)reg_data, .length = len};
 
   int readBytes = spiWriteCommandAndDataBlocking(intf_ptr, &command, &data);
 
