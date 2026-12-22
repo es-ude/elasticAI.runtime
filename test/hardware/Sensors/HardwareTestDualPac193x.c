@@ -78,13 +78,13 @@ static void getValuesFromSensor1() {
 static void getValuesFromSensor2() {
   PRINT("Requesting measurements for sensor 2.");
   PRINT("  Measure channel FPGA IO:");
-  measureValue(sensor1, PAC193X_CHANNEL_FPGA_IO);
+  measureValue(sensor2, PAC193X_CHANNEL_FPGA_IO);
   PRINT("  Measure channel FPGA 1V8:");
-  measureValue(sensor1, PAC193X_CHANNEL_FPGA_1V8);
+  measureValue(sensor2, PAC193X_CHANNEL_FPGA_1V8);
   PRINT("  Measure channel FPGA 1V:");
-  measureValue(sensor1, PAC193X_CHANNEL_FPGA_1V);
+  measureValue(sensor2, PAC193X_CHANNEL_FPGA_1V);
   PRINT("  Measure channel FPGA SRAM:");
-  measureValue(sensor1, PAC193X_CHANNEL_FPGA_SRAM);
+  measureValue(sensor2, PAC193X_CHANNEL_FPGA_SRAM);
 }
 
 static void getSerialNumber() {
