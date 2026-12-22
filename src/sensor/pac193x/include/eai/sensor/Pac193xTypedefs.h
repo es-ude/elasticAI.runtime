@@ -6,6 +6,9 @@
 
 typedef struct i2c_inst i2c_inst_t;
 
+/*! value of \a powerPin if PWRDN is not connected to the MCU */
+#define PAC193X_NO_POWER_PIN UINT8_MAX
+
 typedef union pac193xUsedChannels {
     struct {
         uint8_t channel1 : 1;

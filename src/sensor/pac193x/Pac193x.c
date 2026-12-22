@@ -37,6 +37,11 @@ static const float pac193xInternalEnergyDenominator = (float)(1ULL << 28);
 /* region GENERAL FUNCTIONS */
 
 pac193xErrorCode_t pac193xPowerUpSensor(pac193xSensorConfiguration_t sensor) {
+  /* PWRDN is not connected to the MCU */
+  if (sensor.powerPin == PAC193X_NO_POWER_PIN) {
+    return PAC193X_NO_ERROR;
+  }
+
   gpioErrorCode_t gpioErrorCode = gpioInitPin(sensor.powerPin, GPIO_OUTPUT);
   if (gpioErrorCode != GPIO_NO_ERROR) {
     return PAC193X_INIT_ERROR;
@@ -52,6 +57,10 @@ pac193xErrorCode_t pac193xPowerUpSensor(pac193xSensorConfiguration_t sensor) {
 }
 
 pac193xErrorCode_t pac193xPowerDownSensor(pac193xSensorConfiguration_t sensor) {
+  if (sensor.powerPin == PAC193X_NO_POWER_PIN) {
+    return PAC193X_NO_ERROR;
+  }
+
   gpioErrorCode_t gpioErrorCode = gpioInitPin(sensor.powerPin, GPIO_OUTPUT);
   if (gpioErrorCode != GPIO_NO_ERROR) {
     return PAC193X_INIT_ERROR;
