@@ -497,17 +497,17 @@ bmi323ErrorCode_t bmi323GetTemperature(bmi323SensorConfiguration_t *sensor,
  * @code
  * bmi323ErrorCode_t bmi323GetSensorTime(
  *          bmi323SensorConfiguration_t *sensor,
- *          float *timeInSeconds
+ *          uint32_t *timeInTicks
  * );
  * @endcode
  *
  * @param[in] sensor pointer to sensor struct holding the sensor configuration
- * @param[out] timeInSeconds pointer to float where the time in seconds since power up will be
- * stored
+ * @param[out] timeInTicks raw sensor time since power up, one tick is BMI3_SENSORTIME_RESOLUTION
+ * seconds
  *
  * @return             return the error code (0 if everything passed) - See #bmi323ErrorCode
  */
-bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, float *timeInSeconds);
+bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, uint32_t *timeInTicks);
 
 /*!
  * @brief convert raw value to degree per second (DPS)

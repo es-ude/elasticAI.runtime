@@ -245,7 +245,7 @@ static void getTemperatureData() {
   bmi323ErrorCode_t errorCode;
   uint16_t interruptStatus;
   float temperature;
-  float sensorTime;
+  uint32_t sensorTime;
   uint8_t index = 0;
   while (index <= LIMIT) {
     errorCode = bmi323GetInterruptStatus(bmi323, BMI323_INTERRUPT_1, &interruptStatus);
@@ -260,7 +260,8 @@ static void getTemperatureData() {
         PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
         return;
       }
-      PRINT("%04i (%.4fs): %f°C", index, sensorTime, temperature);
+      PRINT("%04i (%.4fs): %f°C", index, (double)sensorTime * BMI3_SENSORTIME_RESOLUTION,
+            temperature);
 
       index++;
     }

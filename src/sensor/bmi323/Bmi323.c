@@ -177,14 +177,8 @@ bmi323ErrorCode_t bmi323GetTemperature(bmi323SensorConfiguration_t *sensor,
   return errorCode;
 }
 
-bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, float *timeInSeconds) {
-  uint32_t time = 0;
-  bmi323ErrorCode_t errorCode = bmi323_get_sensor_time(&time, sensor);
-  if (errorCode != BMI323_OK) {
-    return errorCode;
-  }
-  *timeInSeconds = (float)time * BMI3_SENSORTIME_RESOLUTION;
-  return errorCode;
+bmi323ErrorCode_t bmi323GetSensorTime(bmi323SensorConfiguration_t *sensor, uint32_t *timeInTicks) {
+  return bmi323_get_sensor_time(timeInTicks, sensor);
 }
 
 float bmi323LsbToDps(int16_t rawValue, uint8_t range, uint8_t resolution) {
