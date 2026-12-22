@@ -72,6 +72,21 @@ static void initializeCommunication(void) {
   }
 }
 
+static void handleInput(int input) {
+  switch (input) {
+  case 'e':
+    env5HwControllerFpgaPowersOn();
+    PRINT("FPGA powered on.");
+    break;
+  case 'd':
+    env5HwControllerFpgaPowersOff();
+    PRINT("FPGA powered off.");
+    break;
+  default:
+    break;
+  }
+}
+
 _Noreturn static void runTest(void) {
   PRINT("===== START TEST =====");
   pac193xStartAccumulation(sensor);
@@ -94,8 +109,8 @@ _Noreturn static void runTest(void) {
             measurements.energyChannel4);
     }
 
-    PRINT("Sleeping for 2 seconds");
-    sleep_for_ms(2000);
+    PRINT("Enter e (enable FPGA) or d (disable FPGA), next values in 2 seconds");
+    handleInput(getchar_timeout_us(2000000));
   }
 }
 
