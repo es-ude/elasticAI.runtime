@@ -568,15 +568,18 @@ pac193xInternalSetMeasurementProperties(pac193xMeasurementProperties_t *properti
     properties->startReadAddress += PAC193X_CMD_READ_VSENSE1_AVG;
     properties->calculationFunction = &pac193xInternalCalculateCurrentOfSense;
     properties->sizeOfResponseBuffer = 2;
+    break;
   case PAC193X_ENERGY:
     properties->startReadAddress += PAC193X_CMD_READ_VPOWER1_ACC;
     properties->calculationFunction = &pac193xInternalCalculateEnergy;
     properties->sizeOfResponseBuffer = 6;
     break;
   case PAC193X_ACCUMULATOR:
-    properties->startReadAddress += PAC193X_CMD_READ_ACC_COUNT;
+    /* one counter for all channels => no channel offset */
+    properties->startReadAddress = PAC193X_CMD_READ_ACC_COUNT;
     properties->calculationFunction = &pac193xInternalCalculateAccumulatorCount;
     properties->sizeOfResponseBuffer = 3;
+    break;
   default:
     PRINT_DEBUG("invalid properties");
     return PAC193X_INVALID_MEASUREMENT;
