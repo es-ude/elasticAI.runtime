@@ -88,9 +88,9 @@ static void initializeAccelerometer(void) {
   }
   config[0].cfg.acc.odr = BMI3_ACC_ODR_100HZ;
   config[0].cfg.acc.range = BMI3_ACC_RANGE_16G;
-  config[0].cfg.gyr.bwp = BMI3_ACC_BW_ODR_QUARTER;
-  config[0].cfg.gyr.avg_num = BMI3_ACC_AVG1;
-  config[0].cfg.gyr.gyr_mode = BMI3_ACC_MODE_NORMAL;
+  config[0].cfg.acc.bwp = BMI3_ACC_BW_ODR_QUARTER;
+  config[0].cfg.acc.avg_num = BMI3_ACC_AVG1;
+  config[0].cfg.acc.acc_mode = BMI3_ACC_MODE_NORMAL;
   errorCode = bmi323SetSensorConfiguration(bmi323, 1, config);
   if (errorCode != BMI323_OK) {
     PRINT("\033[0;31mFAILED\033[0m; bmi323_ERROR: %02X", errorCode);
