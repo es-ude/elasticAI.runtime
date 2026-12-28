@@ -14,6 +14,7 @@
     - [Elastic-node executables](#elastic-node-executables)
     - [Flash the elastic-node](#flash-the-elastic-node)
     - [Get output from the elastic-node](#get-output-from-the-elastic-node)
+  - [Add a library](#add-a-library)
   - [External Dependencies](#external-dependencies)
   - [Troubleshooting](#troubleshooting)
   - [Glossary](#glossary)
@@ -132,65 +133,61 @@ uv sync --all-groups       # install all python dependencies
 > You have to adjust the network/MQTT broker credentials as mentioned
 > in [network README](src/network/README.md)!
 
-> [!NOTE]
-> We use CMake to build this project.
+Choose a preset from [CMakePresets.json](CMakePresets.json) based on where you want to run the code.
+Each preset has its own directory under `build/`.
 
-We offer three predefined presets with the [CMakePresets.json](CMakePresets.json):
+| Preset              | Pico SDK platform | When to use it                                                            |
+| :------------------ | :---------------- | :------------------------------------------------------------------------ |
+| `unit_test`         | `host`            | Build the unit tests for your computer. You do not need a board.          |
+| `env5_rev2_debug`   | `rp2040`          | Debug firmware on enV5 revision 2 with `PRINT_DEBUG` output enabled.      |
+| `env5_rev2_release` | `rp2040`          | Build optimized firmware for enV5 revision 2 with `PRINT_DEBUG` disabled. |
 
-- `unit_test`
-- `env5_rev2_release`
-- `env5_rev2_debug`
-
-These presets offer the required settings to either build for your
-local system (`unit_test`) to locally run test,
-or to build for the elastic-node (_env5_rev2_release_ and _env5_rev2_debug_).
-The preset with the suffix _debug_ also provides additional console output
-for debugging purposes.
-
-To initialize the CMake Tool run:
+With devenv, run the build task for your preset.
+The `-m before` option runs the corresponding configuration task first.
 
 ```bash
-# directly
-cmake --preset unit_test
-cmake --preset env5_rev2_debug
-cmake --preset env5_rev2_release
-
-# alternatively use the custom function provided by devenv
-devenv tasks run prepare:cmake
+devenv tasks run -m before build:unit-test
+devenv tasks run -m before build:debug-targets
+devenv tasks run -m before build:release-targets
 ```
+
+To configure without building, run `devenv tasks run prepare:unit-test`,
+`devenv tasks run prepare:debug-targets` or `devenv tasks run prepare:release-targets`.
 
 > [!WARNING]
 > Loading all required external dependencies from the internet can take a while.
 > See [external dependencies](#external-dependencies).
 
-After initializing the CMake Project you can compile the source code:
+Alternatively, configure and build the same preset directly with CMake:
 
 ```bash
-# directly
+cmake --preset unit_test
 cmake --build --preset unit_test
-cmake --build --preset env5_rev2_debug
-cmake --build --preset env5_rev2_release
 
-# alternatively use the custom function provided by devenv
-devenv tasks run -m before build
+cmake --preset env5_rev2_debug
+cmake --build --preset env5_rev2_debug
+
+cmake --preset env5_rev2_release
+cmake --build --preset env5_rev2_release
 ```
 
 ### Local test execution
 
-The local execution of the unit tests is possible by using
-the `ctest` function as follows:
+To configure, build and run the unit tests in one command, use `-m all`.
+This includes both `prepare:unit-test` before the build and `check:unit-test` after it.
 
 ```bash
-# directly
-cmake --build --preset unit_test
-ctest --preset unit_test
+devenv tasks run -m all build:unit-test
+```
 
-# alternatively use the task provided by devenv
-devenv tasks run -m before check:unit-test
+If you already built the `unit_test` preset, run the tests directly:
+
+```bash
+ctest --preset unit_test
 ```
 
 > [!NOTE]
-> You can then find the unit-test executables under `build/unit-test/test/unit`.
+> You can find the unit-test executables under `build/unit_test/test/unit`.
 
 ### Elastic-node executables
 
@@ -251,6 +248,39 @@ in your shell prompt with the following options:
 > by a bug in the source code.
 > If the serial output is not initialized properly (see the [hardware tests](test/hardware)),
 > the elastic-node is not able to send the output to your device!
+
+## Add a library
+
+To add a `Counter` library, create `src/counter/Counter.c` and its public header
+`src/counter/include/eai/Counter.h`.
+In `Counter.c`, include the header with `#include "eai/Counter.h"`.
+Add `add_subdirectory(counter)` to [src/CMakeLists.txt](src/CMakeLists.txt).
+
+In `src/counter/CMakeLists.txt`, define the three targets described in the [CMake guide](cmake/README.md):
+
+```cmake
+add_library(Counter__hdrs INTERFACE)
+target_include_directories(Counter__hdrs INTERFACE include)
+
+add_library(Counter__impl Counter.c)
+target_link_libraries(Counter__impl PRIVATE Counter__hdrs Common__hdrs)
+
+add_library(Counter INTERFACE)
+target_link_libraries(Counter INTERFACE Counter__impl Counter__hdrs)
+```
+
+In this example, `Counter.c` uses `PRINT_DEBUG` from `eai/Common.h`, so it needs `Common__hdrs`.
+The `PRIVATE` keyword keeps this dependency local to `Counter__impl`.
+Link your executable to `Counter` with `target_link_libraries(MyApp PRIVATE Counter)`
+to get both the public headers and the implementation.
+
+To test the library on your computer, create `test/unit/UnitTestCounter.c` and add
+`add_elastic_ai_unit_test(LIB_UNDER_TEST Counter)` to [test/unit/CMakeLists.txt](test/unit/CMakeLists.txt).
+Then [run the unit tests](#local-test-execution).
+
+If the implementation requires hardware, use `_BUILDING_FOR_HARDWARE` to build it only for the board
+and define `Counter__impl` as an empty `INTERFACE` library on the host.
+Host tests can then link a [dummy implementation](test/unit/dummies) through `MORE_LIBS`.
 
 ## External dependencies
 
